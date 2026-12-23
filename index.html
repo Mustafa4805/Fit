@@ -106,6 +106,19 @@
       padding: 5px 12px; border-radius: 999px; border: 1px solid rgba(56,189,248,0.2);
     }
 
+    /* Enerji Dengesi Kartı */
+    .balance-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; }
+    .bal-box { background: rgba(5, 7, 14, 0.65); padding: 12px 6px; border-radius: 14px; border: 1px solid var(--border); }
+    .bal-box span { display: block; font-size: 0.68rem; color: var(--muted); margin-bottom: 4px; }
+    .bal-box strong { font-size: 0.98rem; }
+    .bal-breakdown {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px;
+      margin-top: 10px; font-size: 0.72rem; color: var(--muted);
+      background: rgba(5, 7, 14, 0.45); padding: 10px; border-radius: 12px; border: 1px solid var(--border);
+    }
+    .bal-breakdown div { display: flex; justify-content: space-between; }
+    .bal-breakdown b { color: #e2e8f0; }
+
     /* Makrolar */
     .macros { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
     .macro-box {
@@ -226,25 +239,25 @@
     /* Sayaç */
     .timer-display { font-size: 2.5rem; font-weight: 800; text-align: center; color: var(--orange); margin: 4px 0 14px; letter-spacing: 1px; }
 
-    /* Floating Alt Menü */
+    /* Floating Alt Menü (5 Sekme) */
     .bottom-nav {
-      position: fixed; bottom: 12px; left: 12px; right: 12px;
-      max-width: 476px; margin: 0 auto;
+      position: fixed; bottom: 12px; left: 10px; right: 10px;
+      max-width: 480px; margin: 0 auto;
       background: rgba(14, 20, 36, 0.95);
       backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
       display: flex; justify-content: space-around; align-items: center;
-      padding: 8px 6px; border-radius: 22px;
+      padding: 7px 4px; border-radius: 22px;
       border: 1px solid rgba(255,255,255,0.1);
       box-shadow: 0 12px 32px rgba(0,0,0,0.6);
       z-index: 999;
     }
     .nav-btn {
-      background: transparent; color: var(--muted); font-size: 0.7rem; font-weight: 600;
+      background: transparent; color: var(--muted); font-size: 0.65rem; font-weight: 600;
       display: flex; flex-direction: column; align-items: center; gap: 3px;
-      padding: 7px 14px; width: auto; border-radius: 14px;
+      padding: 7px 8px; width: auto; border-radius: 14px;
     }
     .nav-btn.active { color: #38bdf8; background: rgba(56,189,248,0.12); }
-    .nav-icon { font-size: 1.2rem; line-height: 1; }
+    .nav-icon { font-size: 1.15rem; line-height: 1; }
   </style>
 </head>
 <body>
@@ -296,6 +309,31 @@
       </div>
     </div>
 
+    <!-- KALORİ DENGESİ (ALINAN vs YAKILAN) -->
+    <div class="card">
+      <h2>⚡ Günlük Kalori Dengesi <span class="badge" id="netStatusBadge">Denge</span></h2>
+      <div class="balance-grid">
+        <div class="bal-box">
+          <span>Alınan</span>
+          <strong id="balIntake" style="color:var(--accent);">0</strong>
+        </div>
+        <div class="bal-box">
+          <span>Yakılan Toplam</span>
+          <strong id="balBurned" style="color:var(--orange);">0</strong>
+        </div>
+        <div class="bal-box">
+          <span>Net Fark</span>
+          <strong id="balDiff">0</strong>
+        </div>
+      </div>
+      <div class="bal-breakdown">
+        <div><span>🫁 Solunum/BMR</span><b id="bdBmr">0 kcal</b></div>
+        <div><span>🍗 Sindirim (TEF)</span><b id="bdTef">0 kcal</b></div>
+        <div><span>👣 Adım (<span id="bdStepsCount">0</span>)</span><b id="bdStepsCal">0 kcal</b></div>
+        <div><span>🏃 Koşu/Kardiyo</span><b id="bdRunCal">0 kcal</b></div>
+      </div>
+    </div>
+
     <div class="card">
       <h2>Su Takibi <span id="waterPct" class="badge">0%</span></h2>
       <div class="bar-bg" style="height:8px; margin-bottom:14px;">
@@ -332,7 +370,7 @@
     </div>
 
     <div class="card">
-      <button type="button" class="btn-outline" onclick="resetDay()">Günlük Yemek & Suyu Sıfırla</button>
+      <button type="button" class="btn-outline" onclick="resetDay()">Günlük Yemek, Koşu & Suyu Sıfırla</button>
     </div>
   </div>
 
@@ -385,7 +423,6 @@
         <button type="button" class="btn-sm btn-outline" style="padding:3px 8px;" onclick="clearPreviewExercise()">✕</button>
       </div>
       <div class="muscle-grid">
-        <!-- ÖN ANATOMİ -->
         <div class="body-box">
           <span>ÖN VÜCUT</span>
           <svg viewBox="0 0 180 340" width="142" style="filter: drop-shadow(0 6px 14px rgba(0,0,0,0.5));">
@@ -417,7 +454,6 @@
             <path class="muscle-part" data-part="baldir" data-muscle="bacak" d="M120 256 Q108 252 98 260 L102 318 Q112 322 118 314 Q124 286 120 256 Z" onclick="selectMuscle('bacak')"/>
           </svg>
         </div>
-        <!-- ARKA ANATOMİ -->
         <div class="body-box">
           <span>ARKA VÜCUT</span>
           <svg viewBox="0 0 180 340" width="142" style="filter: drop-shadow(0 6px 14px rgba(0,0,0,0.5));">
@@ -477,6 +513,62 @@
     <div class="card">
       <h2>Antrenman Programım & Ağırlık Artışı</h2>
       <div id="workoutList"></div>
+    </div>
+  </div>
+
+  <!-- KOŞU & GÜNLÜK YAKIM -->
+  <div id="tab-run" class="tab-content">
+    <div class="card">
+      <h2>🏃 Koşu / Kardiyo Ekle</h2>
+      <label>Koşu Türü</label>
+      <select id="runType">
+        <option value="LISS">LISS (Düşük Tempo Kardiyo)</option>
+        <option value="HIIT">HIIT (Yüksek Tempo Aralıklı)</option>
+        <option value="Tempo">Tempo Koşusu</option>
+        <option value="Jogging">Hafif Koşu (Jogging)</option>
+        <option value="Yürüyüş">Hızlı Yürüyüş</option>
+      </select>
+      <div class="row">
+        <div>
+          <label>Süre (dakika)</label>
+          <input type="number" id="runDuration" placeholder="30" />
+        </div>
+        <div>
+          <label>Ekstra Not (isteğe bağlı)</label>
+          <input type="text" id="runNote" placeholder="ör: 4 km" />
+        </div>
+      </div>
+      <button type="button" onclick="addRun()">Koşuyu Kaydet</button>
+    </div>
+
+    <div class="card">
+      <h2>👣 Günlük Tahmini Adım</h2>
+      <div class="row" style="align-items:end;">
+        <div>
+          <label>Bugünkü Adım Sayın</label>
+          <input type="number" id="dailyStepsInput" placeholder="ör: 8000" style="margin-bottom:0;" />
+        </div>
+        <button type="button" onclick="saveDailySteps()">Adımı Kaydet</button>
+      </div>
+      <p style="font-size:0.75rem; color:var(--muted); margin-top:8px;">Tahmini yakım: <strong id="stepsCalPreview" style="color:var(--accent);">0 kcal</strong> (kilon ve adım sayına göre hesaplanır)</p>
+    </div>
+
+    <div class="card">
+      <h2>🔥 Günlük Metabolik Yakım Özeti</h2>
+      <div class="bal-breakdown" style="margin-top:0;">
+        <div><span>🫁 Solunum / BMR</span><b id="runBmr">0 kcal</b></div>
+        <div><span>🍗 Sindirim (TEF)</span><b id="runTef">0 kcal</b></div>
+        <div><span>👣 Adım Yakımı</span><b id="runStepsCal">0 kcal</b></div>
+        <div><span>🏃 Toplam Koşu</span><b id="runTotalCal">0 kcal</b></div>
+      </div>
+      <p style="font-size:0.78rem; color:var(--text); margin-top:10px; text-align:center;">
+        Bugün toplam yakılan: <strong id="runGrandTotal" style="color:var(--orange);">0 kcal</strong>
+      </p>
+    </div>
+
+    <div class="card">
+      <h2>Bugünkü Koşular</h2>
+      <div id="runList"></div>
     </div>
   </div>
 
@@ -544,6 +636,9 @@
   <button type="button" class="nav-btn" data-tab="workout" onclick="switchTab('workout', this)">
     <span class="nav-icon">💪</span><span>Antrenman</span>
   </button>
+  <button type="button" class="nav-btn" data-tab="run" onclick="switchTab('run', this)">
+    <span class="nav-icon">🏃</span><span>Koşu</span>
+  </button>
   <button type="button" class="nav-btn" data-tab="profile" onclick="switchTab('profile', this)">
     <span class="nav-icon">🎯</span><span>Profil</span>
   </button>
@@ -604,6 +699,15 @@
     'Romanian Deadlift': { hamstring: 3, kalca: 3, bel: 2, trapez: 1, onkol: 1 }
   };
 
+  // Koşu türlerine göre MET değerleri (Kalori = MET * kilo(kg) * saat)
+  const RUN_MET = {
+    'LISS': 6.0,
+    'HIIT': 11.5,
+    'Tempo': 9.8,
+    'Jogging': 7.5,
+    'Yürüyüş': 4.3
+  };
+
   let previewExercise = null;
 
   function previewHeat(name) {
@@ -651,7 +755,9 @@
     goalFat: 70,
     goalLabel: 'Dengeli',
     water: 0,
+    dailySteps: 0,
     foods: [],
+    runs: [],
     exercises: [],
     selectedMuscle: 'gogus',
     history: {},
@@ -669,6 +775,7 @@
         ...JSON.parse(JSON.stringify(DEFAULT_STATE)),
         ...saved,
         foods: Array.isArray(saved.foods) ? saved.foods : [],
+        runs: Array.isArray(saved.runs) ? saved.runs : [],
         exercises: Array.isArray(saved.exercises) ? saved.exercises : [],
         history: (saved.history && typeof saved.history === 'object') ? saved.history : {},
         profile: { ...DEFAULT_STATE.profile, ...(saved.profile || {}) }
@@ -677,6 +784,8 @@
       if (merged.currentDate && merged.currentDate !== today) {
         syncHistoryForDate(merged, merged.currentDate);
         merged.foods = [];
+        merged.runs = [];
+        merged.dailySteps = 0;
         merged.water = 0;
         merged.exercises.forEach(e => { e.done = false; });
         merged.currentDate = today;
@@ -693,8 +802,9 @@
     const carb = st.foods.reduce((s, f) => s + (Number(f.carb) || 0), 0);
     const fat = st.foods.reduce((s, f) => s + (Number(f.fat) || 0), 0);
     const doneEx = st.exercises.filter(e => e.done).length;
-    if (cal > 0 || (st.water || 0) > 0 || doneEx > 0) {
-      st.history[dateKey] = { cal, pro, carb, fat, water: st.water || 0, doneEx };
+    const runCal = (st.runs || []).reduce((s, r) => s + (Number(r.cal) || 0), 0);
+    if (cal > 0 || (st.water || 0) > 0 || doneEx > 0 || runCal > 0) {
+      st.history[dateKey] = { cal, pro, carb, fat, water: st.water || 0, doneEx, runCal };
     }
   }
 
@@ -704,6 +814,49 @@
     syncHistoryForDate(state, getTodayKey());
     try { localStorage.setItem('pulseFitData', JSON.stringify(state)); } catch (e) {}
     render();
+  }
+
+  function computeMetabolism(totalPro, totalCarb, totalFat) {
+    const h = Number(state.profile?.height) || 175;
+    const w = Number(state.profile?.weight) || 75;
+    const a = Number(state.profile?.age) || 25;
+    const g = state.profile?.gender || 'male';
+    const bmr = Math.round(g === 'male' ? (10 * w + 6.25 * h - 5 * a + 5) : (10 * w + 6.25 * h - 5 * a - 161));
+    // Sindirim / Termik Etki (TEF): Protein %25, Karb %7, Yağ %2
+    const tef = Math.round((totalPro * 4 * 0.25) + (totalCarb * 4 * 0.07) + (totalFat * 9 * 0.02));
+    // Adım kalorisi (kilo ve adıma göre yaklaşık)
+    const steps = Number(state.dailySteps) || 0;
+    const stepsCal = Math.round(steps * w * 0.00055);
+    // Koşu kalorisi
+    const runCal = (state.runs || []).reduce((s, r) => s + (Number(r.cal) || 0), 0);
+    const totalBurned = bmr + tef + stepsCal + runCal;
+    return { bmr, tef, steps, stepsCal, runCal, totalBurned };
+  }
+
+  function addRun() {
+    const type = document.getElementById('runType').value;
+    const duration = Number(document.getElementById('runDuration').value);
+    const note = document.getElementById('runNote').value.trim();
+    if (!duration || duration <= 0) return alert('Lütfen koşu süresini (dakika) gir.');
+    const w = Number(state.profile?.weight) || 75;
+    const met = RUN_MET[type] || 7.0;
+    const cal = Math.round(met * w * (duration / 60));
+    state.runs.push({ id: Date.now(), type, duration, note, cal });
+    document.getElementById('runDuration').value = '';
+    document.getElementById('runNote').value = '';
+    saveState();
+  }
+
+  function deleteRun(id) {
+    state.runs = state.runs.filter(r => r.id !== id);
+    saveState();
+  }
+
+  function saveDailySteps() {
+    const val = Number(document.getElementById('dailyStepsInput').value);
+    if (isNaN(val) || val < 0) return alert('Geçerli bir adım sayısı gir.');
+    state.dailySteps = Math.round(val);
+    saveState();
   }
 
   function computeStreak() {
@@ -818,6 +971,7 @@
         state = {
           ...JSON.parse(JSON.stringify(DEFAULT_STATE)), ...parsed,
           foods: Array.isArray(parsed.foods) ? parsed.foods : [],
+          runs: Array.isArray(parsed.runs) ? parsed.runs : [],
           exercises: Array.isArray(parsed.exercises) ? parsed.exercises : [],
           history: (parsed.history && typeof parsed.history === 'object') ? parsed.history : {}
         };
@@ -873,27 +1027,16 @@
   async function analyzeFoodText() {
     const query = document.getElementById('foodName').value.trim();
     const status = document.getElementById('aiTextStatus');
-    if (!query) {
-      alert('Önce yemek ve miktarını yaz (ör: 4 haşlanmış yumurta).');
-      return;
-    }
+    if (!query) return alert('Önce yemek ve miktarını yaz (ör: 4 haşlanmış yumurta).');
     const apiKey = localStorage.getItem('geminiApiKey');
-    if (!apiKey) {
-      alert('Önce "Profil" sekmesinden Gemini API anahtarını kaydetmelisin.');
-      return;
-    }
+    if (!apiKey) return alert('Önce "Profil" sekmesinden Gemini API anahtarını kaydetmelisin.');
     status.textContent = '🤖 Besin değerleri hesaplanıyor...';
     try {
       const response = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=' + apiKey, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{
-            parts: [{
-              text: 'Şu yiyeceğin ve miktarının tahmini toplam besin değerlerini hesapla: "' + query + '". Sadece şu JSON formatında cevap ver, başka hiçbir metin ekleme: {"name":"' + query + '","cal":310,"pro":25,"carb":2,"fat":21}'
-            }]
-          }]
-        })
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ contents: [{ parts: [{
+          text: 'Şu yiyeceğin ve miktarının tahmini toplam besin değerlerini hesapla: "' + query + '". Sadece şu JSON formatında cevap ver, başka hiçbir metin ekleme: {"name":"' + query + '","cal":310,"pro":25,"carb":2,"fat":21}'
+        }] }] })
       });
       const data = await response.json();
       if (!response.ok) throw new Error((data.error && data.error.message) || 'API hatası');
@@ -906,9 +1049,7 @@
       document.getElementById('foodCarb').value = Math.round(result.carb) || 0;
       document.getElementById('foodFat').value = Math.round(result.fat) || 0;
       status.textContent = '✅ Değerler dolduruldu! Kontrol edip "Öğüne Ekle"ye bas.';
-    } catch (err) {
-      status.textContent = '❌ Hata: ' + err.message;
-    }
+    } catch (err) { status.textContent = '❌ Hata: ' + err.message; }
   }
 
   function updateWater(delta) { state.water = Math.max(0, (Number(state.water) || 0) + delta); saveState(); }
@@ -970,9 +1111,11 @@
   function deleteExercise(id) { state.exercises = state.exercises.filter(e => e.id !== id); saveState(); }
 
   function resetDay() {
-    if (confirm('Bugünkü yemek ve su kayıtları silinecek (geçmiş günler korunur). Emin misin?')) {
-      state.foods = []; state.water = 0; state.exercises.forEach(e => { e.done = false; });
-      delete state.history[getTodayKey()]; saveState();
+    if (confirm('Bugünkü yemek, koşu, adım ve su kayıtları silinecek (geçmiş günler korunur). Emin misin?')) {
+      state.foods = []; state.runs = []; state.dailySteps = 0; state.water = 0;
+      state.exercises.forEach(e => { e.done = false; });
+      delete state.history[getTodayKey()];
+      saveState();
     }
   }
 
@@ -996,10 +1139,12 @@
       document.getElementById('todayDate').textContent = new Date().toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' });
       const streak = computeStreak();
       document.getElementById('headerStreak').textContent = '🔥 ' + streak + ' gün';
+
       const totalCal = state.foods.reduce((s, f) => s + (Number(f.cal) || 0), 0);
       const totalPro = state.foods.reduce((s, f) => s + (Number(f.pro) || 0), 0);
       const totalCarb = state.foods.reduce((s, f) => s + (Number(f.carb) || 0), 0);
       const totalFat = state.foods.reduce((s, f) => s + (Number(f.fat) || 0), 0);
+
       document.getElementById('totalCal').textContent = totalCal;
       document.getElementById('goalCalText').textContent = '/ ' + state.goalCal + ' kcal';
       document.getElementById('goalBadge').textContent = state.goalLabel || 'Dengeli';
@@ -1013,6 +1158,46 @@
       document.getElementById('barFat').style.width = Math.min(100, (totalFat / (state.goalFat || 1)) * 100) + '%';
       const pct = Math.min(100, (totalCal / (state.goalCal || 1)) * 100);
       document.getElementById('calRing').style.background = 'conic-gradient(' + (totalCal > state.goalCal ? '#ef4444' : '#38bdf8') + ' ' + ((pct / 100) * 360) + 'deg, #1e293b ' + ((pct / 100) * 360) + 'deg)';
+
+      // Kalori Dengesi (Alınan - Yakılan)
+      const met = computeMetabolism(totalPro, totalCarb, totalFat);
+      const diff = totalCal - met.totalBurned;
+      document.getElementById('balIntake').textContent = totalCal + ' kcal';
+      document.getElementById('balBurned').textContent = met.totalBurned + ' kcal';
+      const diffEl = document.getElementById('balDiff');
+      const netBadge = document.getElementById('netStatusBadge');
+      if (diff <= 0) {
+        diffEl.textContent = diff + ' kcal';
+        diffEl.style.color = '#10b981';
+        netBadge.textContent = 'Kalori Açığı';
+        netBadge.style.color = '#10b981';
+      } else {
+        diffEl.textContent = '+' + diff + ' kcal';
+        diffEl.style.color = '#f59e0b';
+        netBadge.textContent = 'Kalori Fazlası';
+        netBadge.style.color = '#f59e0b';
+      }
+      document.getElementById('bdBmr').textContent = met.bmr + ' kcal';
+      document.getElementById('bdTef').textContent = met.tef + ' kcal';
+      document.getElementById('bdStepsCount').textContent = met.steps;
+      document.getElementById('bdStepsCal').textContent = met.stepsCal + ' kcal';
+      document.getElementById('bdRunCal').textContent = met.runCal + ' kcal';
+
+      // Koşu Sekmesi Özeti
+      document.getElementById('dailyStepsInput').value = met.steps || '';
+      document.getElementById('stepsCalPreview').textContent = met.stepsCal + ' kcal';
+      document.getElementById('runBmr').textContent = met.bmr + ' kcal';
+      document.getElementById('runTef').textContent = met.tef + ' kcal';
+      document.getElementById('runStepsCal').textContent = met.stepsCal + ' kcal';
+      document.getElementById('runTotalCal').textContent = met.runCal + ' kcal';
+      document.getElementById('runGrandTotal').textContent = met.totalBurned + ' kcal';
+
+      document.getElementById('runList').innerHTML = state.runs.length === 0
+        ? '<p style="color:var(--muted); font-size:0.86rem;">Henüz koşu eklenmedi.</p>'
+        : state.runs.map(r =>
+            '<div class="list-item"><div class="list-info"><strong>' + r.type + (r.note ? ' (' + r.note + ')' : '') + '</strong><span>' + r.duration + ' dk • 🔥 ' + r.cal + ' kcal</span></div><button type="button" class="btn-sm btn-danger" onclick="deleteRun(' + r.id + ')">Sil</button></div>'
+          ).join('');
+
       const wPct = Math.min(100, Math.round(((state.water || 0) / 10) * 100));
       document.getElementById('waterCount').textContent = state.water || 0;
       document.getElementById('waterPct').textContent = wPct + '%';
