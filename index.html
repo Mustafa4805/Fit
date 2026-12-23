@@ -11,8 +11,7 @@
   <style>
     :root {
       --bg: #05070e;
-      --surface: #0e1424;
-      --card: rgba(17, 24, 42, 0.88);
+      --card: rgba(17, 24, 42, 0.9);
       --border: rgba(255, 255, 255, 0.08);
       --text: #f8fafc;
       --muted: #8b9bb4;
@@ -33,7 +32,7 @@
     }
     header {
       padding: 16px 20px;
-      background: rgba(5, 7, 14, 0.82);
+      background: rgba(5, 7, 14, 0.85);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
       position: sticky; top: 0; z-index: 50;
@@ -52,10 +51,16 @@
       background: linear-gradient(90deg, #e0f2fe, var(--accent), #a5b4fc);
       -webkit-background-clip: text; -webkit-text-fill-color: transparent;
     }
+    .header-right { display: flex; align-items: center; gap: 8px; }
     .badge {
       font-size: 0.74rem; font-weight: 600; color: var(--muted);
-      background: rgba(255,255,255,0.05); padding: 5px 11px;
+      background: rgba(255,255,255,0.05); padding: 5px 10px;
       border-radius: 999px; border: 1px solid var(--border);
+    }
+    .streak-pill {
+      font-size: 0.76rem; font-weight: 700; color: #fdba74;
+      background: rgba(245, 158, 11, 0.14); padding: 5px 10px;
+      border-radius: 999px; border: 1px solid rgba(245, 158, 11, 0.35);
     }
     .container { padding: 16px; max-width: 500px; margin: 0 auto; }
     .tab-content { display: none; }
@@ -73,26 +78,25 @@
     .card h2 {
       font-size: 0.96rem; font-weight: 700; margin-bottom: 14px;
       display: flex; justify-content: space-between; align-items: center;
-      color: #e2e8f0;
+      color: #e2e8f0; gap: 8px;
     }
 
     /* Kalori Halkası */
-    .ring-wrap { display: flex; flex-direction: column; align-items: center; margin: 4px 0 18px; }
+    .ring-wrap { display: flex; flex-direction: column; align-items: center; margin: 4px 0 16px; }
     .ring {
-      width: 176px; height: 176px; border-radius: 50%;
+      width: 170px; height: 170px; border-radius: 50%;
       background: conic-gradient(var(--accent) 0deg, #1e293b 0deg);
       display: flex; align-items: center; justify-content: center;
       box-shadow: 0 0 32px rgba(56, 189, 248, 0.16);
       transition: background 0.35s ease;
     }
     .ring-inner {
-      width: 144px; height: 144px; border-radius: 50%;
+      width: 138px; height: 138px; border-radius: 50%;
       background: #0a0f1d;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      border: 1px solid rgba(255,255,255,0.04);
     }
-    .ring-inner .big { font-size: 2.15rem; font-weight: 800; letter-spacing: -1px; }
-    .ring-inner .small { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+    .ring-inner .big { font-size: 2.1rem; font-weight: 800; letter-spacing: -1px; }
+    .ring-inner .small { font-size: 0.78rem; color: var(--muted); }
     .remaining-pill {
       margin-top: 10px; font-size: 0.8rem; font-weight: 600;
       color: var(--accent); background: rgba(56,189,248,0.1);
@@ -106,663 +110,37 @@
       border-radius: 14px; border: 1px solid var(--border);
     }
     .macro-box span { display: block; font-size: 0.71rem; color: var(--muted); margin-bottom: 3px; }
-    .macro-box strong { font-size: 0.86rem; color: var(--text); }
+    .macro-box strong { font-size: 0.84rem; color: var(--text); }
     .bar-bg { height: 5px; background: #1e293b; border-radius: 99px; margin-top: 7px; overflow: hidden; }
     .bar-fill { height: 100%; width: 0%; border-radius: 99px; transition: width 0.35s ease; }
 
-    /* Formlar & Butonlar */
-    label { display: block; font-size: 0.76rem; color: var(--muted); margin-bottom: 5px; font-weight: 500; }
-    input, select {
-      width: 100%; padding: 12px; margin-bottom: 10px;
-      border-radius: 13px; border: 1px solid #243047;
-      background: #070b14; color: var(--text); font-size: 0.92rem;
-      outline: none;
+    /* Rozetler */
+    .badges-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .ach-badge {
+      background: rgba(5, 7, 14, 0.6); border: 1px solid var(--border);
+      border-radius: 14px; padding: 10px 6px; text-align: center;
+      opacity: 0.4; filter: grayscale(1); transition: 0.25s ease;
     }
-    input:focus, select:focus { border-color: var(--accent); }
-    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
-    button {
-      width: 100%; padding: 12px 14px; border: none; border-radius: 13px;
-      background: linear-gradient(135deg, #0ea5e9, #6366f1);
-      color: #ffffff; font-weight: 700; font-size: 0.92rem;
-      cursor: pointer; touch-action: manipulation;
+    .ach-badge.unlocked {
+      opacity: 1; filter: none;
+      border-color: rgba(56, 189, 248, 0.45);
+      background: rgba(56, 189, 248, 0.08);
     }
-    button:active { opacity: 0.86; transform: scale(0.98); }
-    .btn-sm { width: auto; padding: 6px 12px; font-size: 0.77rem; border-radius: 9px; }
-    .btn-danger { background: rgba(239,68,68,0.16); color: #fca5a5; border: 1px solid rgba(239,68,68,0.3); }
-    .btn-outline { background: rgba(255,255,255,0.04); border: 1px solid #2a3750; color: var(--text); }
-    .btn-gal { background: rgba(56,189,248,0.12); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.32); }
+    .ach-badge .icon { font-size: 1.35rem; display: block; margin-bottom: 3px; }
+    .ach-badge .title { font-size: 0.7rem; font-weight: 700; color: #e2e8f0; display: block; }
+    .ach-badge .desc { font-size: 0.62rem; color: var(--muted); }
 
-    /* Fotoğraf Alanı */
-    #previewImg {
-      width: 100%; max-height: 230px; object-fit: cover;
-      border-radius: 14px; margin-top: 12px; display: none; border: 1px solid var(--border);
+    /* Geçmiş Grafiği */
+    .seg-control { display: flex; background: #070b14; padding: 3px; border-radius: 10px; border: 1px solid var(--border); }
+    .seg-btn {
+      width: auto; padding: 5px 10px; font-size: 0.72rem; border-radius: 8px;
+      background: transparent; color: var(--muted); font-weight: 600;
     }
-    #aiStatus { font-size: 0.83rem; color: var(--accent); text-align: center; margin-top: 9px; min-height: 18px; }
-
-    /* Kas Haritası */
-    .muscle-grid { display: flex; justify-content: space-around; align-items: center; gap: 8px; margin: 6px 0 12px; }
-    .body-box { text-align: center; flex: 1; background: rgba(5,7,14,0.45); padding: 10px 4px; border-radius: 16px; border: 1px solid var(--border); }
-    .body-box span { display: block; font-size: 0.72rem; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
-    .muscle-part { fill: #253147; stroke: #40506b; stroke-width: 1.5; cursor: pointer; transition: fill 0.18s ease, filter 0.18s ease; }
-    .muscle-part.active { fill: #ef4444; stroke: #fca5a5; filter: drop-shadow(0 0 8px rgba(239,68,68,0.7)); }
-    .muscle-chips { display: flex; flex-wrap: wrap; gap: 6px; }
-    .chip {
-      width: auto; padding: 6px 13px; font-size: 0.77rem; border-radius: 999px;
-      background: #0a101f; color: var(--muted); border: 1px solid #26334a;
+    .seg-btn.active { background: rgba(56,189,248,0.18); color: var(--accent); }
+    .history-chart {
+      display: flex; align-items: flex-end; gap: 4px; height: 96px;
+      padding: 8px 4px 0; border-bottom: 1px solid var(--border);
+      overflow-x: auto;
     }
-    .chip.active { background: rgba(239,68,68,0.2); color: #fecaca; border-color: #ef4444; }
-
-    /* Listeler */
-    .list-item {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 12px 0; border-bottom: 1px solid var(--border); gap: 10px;
-    }
-    .list-item:last-child { border-bottom: none; }
-    .list-info strong { display: block; font-size: 0.92rem; color: #f1f5f9; }
-    .list-info span { font-size: 0.77rem; color: var(--muted); }
-    .done-text { text-decoration: line-through; color: var(--muted) !important; }
-
-    /* Sayaç */
-    .timer-display { font-size: 2.5rem; font-weight: 800; text-align: center; color: var(--orange); margin: 4px 0 14px; letter-spacing: 1px; }
-
-    /* Floating Alt Menü */
-    .bottom-nav {
-      position: fixed; bottom: 12px; left: 12px; right: 12px;
-      max-width: 476px; margin: 0 auto;
-      background: rgba(14, 20, 36, 0.94);
-      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
-      display: flex; justify-content: space-around; align-items: center;
-      padding: 8px 6px; border-radius: 22px;
-      border: 1px solid rgba(255,255,255,0.1);
-      box-shadow: 0 12px 32px rgba(0,0,0,0.6);
-      z-index: 999;
-    }
-    .nav-btn {
-      background: transparent; color: var(--muted); font-size: 0.7rem; font-weight: 600;
-      display: flex; flex-direction: column; align-items: center; gap: 3px;
-      padding: 7px 14px; width: auto; border-radius: 14px;
-    }
-    .nav-btn.active { color: #38bdf8; background: rgba(56,189,248,0.12); }
-    .nav-icon { font-size: 1.2rem; line-height: 1; }
-  </style>
-</head>
-<body>
-
-<header>
-  <div class="brand">
-    <div class="brand-icon">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-        <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
-      </svg>
-    </div>
-    <h1>PulseFit AI</h1>
-  </div>
-  <span class="badge" id="todayDate"></span>
-</header>
-
-<div class="container">
-
-  <!-- ÖZET -->
-  <div id="tab-home" class="tab-content active">
-    <div class="card">
-      <h2>Günlük Özet <span id="goalBadge" class="badge" style="color:var(--accent);">Dengeli</span></h2>
-      <div class="ring-wrap">
-        <div class="ring" id="calRing">
-          <div class="ring-inner">
-            <span class="big" id="totalCal">0</span>
-            <span class="small" id="goalCalText">/ 2200 kcal</span>
-          </div>
-        </div>
-        <div class="remaining-pill" id="remainingCal">2200 kcal kaldı</div>
-      </div>
-      <div class="macros">
-        <div class="macro-box">
-          <span>Protein</span>
-          <strong id="totalPro">0 / 150g</strong>
-          <div class="bar-bg"><div class="bar-fill" id="barPro" style="background:#38bdf8;"></div></div>
-        </div>
-        <div class="macro-box">
-          <span>Karb</span>
-          <strong id="totalCarb">0 / 220g</strong>
-          <div class="bar-bg"><div class="bar-fill" id="barCarb" style="background:#818cf8;"></div></div>
-        </div>
-        <div class="macro-box">
-          <span>Yağ</span>
-          <strong id="totalFat">0 / 70g</strong>
-          <div class="bar-bg"><div class="bar-fill" id="barFat" style="background:#f59e0b;"></div></div>
-        </div>
-      </div>
-    </div>
-
-    <div class="card">
-      <h2>Su Takibi <span id="waterPct" class="badge">0%</span></h2>
-      <div class="bar-bg" style="height:8px; margin-bottom:14px;">
-        <div class="bar-fill" id="waterBar" style="background:linear-gradient(90deg,#0ea5e9,#10b981);"></div>
-      </div>
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <div><strong id="waterCount" style="font-size:1.35rem; color:var(--accent);">0</strong> <span style="font-size:0.84rem; color:var(--muted);">/ 10 bardak</span></div>
-        <div style="display:flex; gap:8px;">
-          <button type="button" class="btn-sm btn-outline" onclick="updateWater(-1)">-1</button>
-          <button type="button" class="btn-sm" onclick="updateWater(1)">+1 Bardak</button>
-        </div>
-      </div>
-    </div>
-
-    <div class="card">
-      <button type="button" class="btn-outline" onclick="resetDay()">Günlük Yemek & Suyu Sıfırla</button>
-    </div>
-  </div>
-
-  <!-- KALORİ -->
-  <div id="tab-food" class="tab-content">
-    <div class="card">
-      <h2>Fotoğraftan Kalori & Makro (AI)</h2>
-      <input type="file" id="cameraInput" accept="image/*" capture="environment" style="display:none;" onchange="handleImageSelect(event)" />
-      <input type="file" id="galleryInput" accept="image/*" style="display:none;" onchange="handleImageSelect(event)" />
-      <div class="row">
-        <button type="button" onclick="document.getElementById('cameraInput').click()">📷 Kamera Çek</button>
-        <button type="button" class="btn-gal" onclick="document.getElementById('galleryInput').click()">🖼️ Galeriden Seç</button>
-      </div>
-      <img id="previewImg" alt="Yemek önizleme" />
-      <div id="aiStatus"></div>
-    </div>
-
-    <div class="card">
-      <h2>Yemek Ekle</h2>
-      <input type="text" id="foodName" placeholder="Yemek adı (ör: Tavuk Pilav)" />
-      <select id="foodMeal">
-        <option value="Kahvaltı">Kahvaltı</option>
-        <option value="Öğle">Öğle Yemeği</option>
-        <option value="Akşam">Akşam Yemeği</option>
-        <option value="Ara Öğün">Ara Öğün</option>
-      </select>
-      <input type="number" id="foodCal" placeholder="Kalori (kcal)" />
-      <div class="row-3">
-        <input type="number" id="foodPro" placeholder="Prot (g)" />
-        <input type="number" id="foodCarb" placeholder="Karb (g)" />
-        <input type="number" id="foodFat" placeholder="Yağ (g)" />
-      </div>
-      <button type="button" onclick="addFood()">Öğüne Ekle</button>
-    </div>
-
-    <div class="card">
-      <h2>Bugünkü Öğünler</h2>
-      <div id="foodList"></div>
-    </div>
-  </div>
-
-  <!-- ANTRENMAN -->
-  <div id="tab-workout" class="tab-content">
-    <div class="card">
-      <h2>Kas Haritası <span style="font-size:0.74rem; color:var(--muted);">Bölgeye dokun</span></h2>
-      <div class="muscle-grid">
-        <div class="body-box">
-          <span>ÖN VÜCUT</span>
-          <svg viewBox="0 0 120 215" width="110">
-            <circle cx="60" cy="22" r="14" fill="#2d3b55" />
-            <ellipse class="muscle-part" data-muscle="omuz" cx="30" cy="52" rx="12" ry="10" onclick="selectMuscle('omuz')" />
-            <ellipse class="muscle-part" data-muscle="omuz" cx="90" cy="52" rx="12" ry="10" onclick="selectMuscle('omuz')" />
-            <rect class="muscle-part" data-muscle="gogus" x="38" y="46" width="44" height="28" rx="8" onclick="selectMuscle('gogus')" />
-            <rect class="muscle-part" data-muscle="kol" x="14" y="64" width="14" height="42" rx="6" onclick="selectMuscle('kol')" />
-            <rect class="muscle-part" data-muscle="kol" x="92" y="64" width="14" height="42" rx="6" onclick="selectMuscle('kol')" />
-            <rect class="muscle-part" data-muscle="karin" x="42" y="78" width="36" height="42" rx="7" onclick="selectMuscle('karin')" />
-            <rect class="muscle-part" data-muscle="bacak" x="36" y="126" width="20" height="72" rx="8" onclick="selectMuscle('bacak')" />
-            <rect class="muscle-part" data-muscle="bacak" x="64" y="126" width="20" height="72" rx="8" onclick="selectMuscle('bacak')" />
-          </svg>
-        </div>
-        <div class="body-box">
-          <span>ARKA VÜCUT</span>
-          <svg viewBox="0 0 120 215" width="110">
-            <circle cx="60" cy="22" r="14" fill="#2d3b55" />
-            <ellipse class="muscle-part" data-muscle="omuz" cx="30" cy="52" rx="12" ry="10" onclick="selectMuscle('omuz')" />
-            <ellipse class="muscle-part" data-muscle="omuz" cx="90" cy="52" rx="12" ry="10" onclick="selectMuscle('omuz')" />
-            <rect class="muscle-part" data-muscle="sirt" x="36" y="46" width="48" height="58" rx="10" onclick="selectMuscle('sirt')" />
-            <rect class="muscle-part" data-muscle="kol" x="14" y="64" width="14" height="42" rx="6" onclick="selectMuscle('kol')" />
-            <rect class="muscle-part" data-muscle="kol" x="92" y="64" width="14" height="42" rx="6" onclick="selectMuscle('kol')" />
-            <rect class="muscle-part" data-muscle="bacak" x="36" y="110" width="20" height="88" rx="8" onclick="selectMuscle('bacak')" />
-            <rect class="muscle-part" data-muscle="bacak" x="64" y="110" width="20" height="88" rx="8" onclick="selectMuscle('bacak')" />
-          </svg>
-        </div>
-      </div>
-      <div class="muscle-chips">
-        <button type="button" class="chip" data-chip="gogus" onclick="selectMuscle('gogus')">Göğüs</button>
-        <button type="button" class="chip" data-chip="sirt" onclick="selectMuscle('sirt')">Sırt</button>
-        <button type="button" class="chip" data-chip="omuz" onclick="selectMuscle('omuz')">Omuz</button>
-        <button type="button" class="chip" data-chip="kol" onclick="selectMuscle('kol')">Kol</button>
-        <button type="button" class="chip" data-chip="karin" onclick="selectMuscle('karin')">Karın</button>
-        <button type="button" class="chip" data-chip="bacak" onclick="selectMuscle('bacak')">Bacak</button>
-      </div>
-    </div>
-
-    <div class="card">
-      <h2 id="recTitle">Önerilen Hareketler</h2>
-      <div id="recommendedList"></div>
-    </div>
-
-    <div class="card">
-      <h2>Dinlenme Sayacı</h2>
-      <div class="timer-display" id="timerDisplay">00:00</div>
-      <div class="row-3">
-        <button type="button" class="btn-outline" onclick="startTimer(60)">60 sn</button>
-        <button type="button" class="btn-outline" onclick="startTimer(90)">90 sn</button>
-        <button type="button" class="btn-outline" onclick="startTimer(120)">120 sn</button>
-      </div>
-      <button type="button" class="btn-danger" style="margin-top:8px;" onclick="stopTimer()">Durdur</button>
-    </div>
-
-    <div class="card">
-      <h2>Antrenman Programım</h2>
-      <div id="workoutList"></div>
-    </div>
-  </div>
-
-  <!-- PROFİL -->
-  <div id="tab-profile" class="tab-content">
-    <div class="card">
-      <h2>Kişisel Bilgiler & Hedef Hesapla</h2>
-      <div class="row">
-        <div><label>Boy (cm)</label><input type="number" id="pHeight" placeholder="178" /></div>
-        <div><label>Kilo (kg)</label><input type="number" id="pWeight" placeholder="78" /></div>
-      </div>
-      <div class="row">
-        <div><label>Yaş</label><input type="number" id="pAge" placeholder="25" /></div>
-        <div>
-          <label>Cinsiyet</label>
-          <select id="pGender">
-            <option value="male">Erkek</option>
-            <option value="female">Kadın</option>
-          </select>
-        </div>
-      </div>
-      <label>Aktivite Seviyesi</label>
-      <select id="pActivity">
-        <option value="1.2">Hareketsiz (Masa başı)</option>
-        <option value="1.375">Hafif Aktif (Haftada 1-3 gün spor)</option>
-        <option value="1.55">Orta Aktif (Haftada 3-5 gün spor)</option>
-        <option value="1.725">Çok Aktif (Haftada 6-7 gün spor)</option>
-      </select>
-      <label>Hedefin</label>
-      <select id="pGoal">
-        <option value="cut">🔥 Yağ Yakımı (-400 kcal)</option>
-        <option value="maintain">⚖️ Form Koruma</option>
-        <option value="bulk">💪 Kas Kazanımı (+300 kcal)</option>
-      </select>
-      <button type="button" onclick="calculateGoals()">Hedeflerimi Hesapla & Kaydet</button>
-    </div>
-
-    <div class="card">
-      <h2>Gemini API Ayarı <span id="apiKeyStatus" class="badge"></span></h2>
-      <p style="font-size:0.8rem; color:var(--muted); margin-bottom:12px;">Fotoğraftan kalori analizi için API anahtarın sadece kendi telefonunda saklanır.</p>
-      <button type="button" class="btn-outline" onclick="setApiKey()">API Anahtarı Gir / Değiştir</button>
-    </div>
-  </div>
-
-</div>
-
-<!-- FLOATING ALT MENÜ -->
-<nav class="bottom-nav">
-  <button type="button" class="nav-btn active" data-tab="home" onclick="switchTab('home', this)">
-    <span class="nav-icon">📊</span><span>Özet</span>
-  </button>
-  <button type="button" class="nav-btn" data-tab="food" onclick="switchTab('food', this)">
-    <span class="nav-icon">🍽️</span><span>Kalori</span>
-  </button>
-  <button type="button" class="nav-btn" data-tab="workout" onclick="switchTab('workout', this)">
-    <span class="nav-icon">💪</span><span>Antrenman</span>
-  </button>
-  <button type="button" class="nav-btn" data-tab="profile" onclick="switchTab('profile', this)">
-    <span class="nav-icon">🎯</span><span>Profil</span>
-  </button>
-</nav>
-
-<script>
-  const RECOMMENDED = {
-    gogus: [
-      { name: 'Bench Press', sets: 4, reps: 8, weight: 60 },
-      { name: 'Incline Dumbbell Press', sets: 3, reps: 10, weight: 20 },
-      { name: 'Cable Fly', sets: 3, reps: 12, weight: 15 }
-    ],
-    sirt: [
-      { name: 'Lat Pulldown', sets: 4, reps: 10, weight: 50 },
-      { name: 'Barbell Row', sets: 3, reps: 10, weight: 50 },
-      { name: 'Seated Cable Row', sets: 3, reps: 12, weight: 45 }
-    ],
-    omuz: [
-      { name: 'Overhead Press', sets: 4, reps: 8, weight: 35 },
-      { name: 'Lateral Raise', sets: 4, reps: 15, weight: 10 },
-      { name: 'Face Pull', sets: 3, reps: 15, weight: 20 }
-    ],
-    kol: [
-      { name: 'Barbell Curl', sets: 3, reps: 10, weight: 25 },
-      { name: 'Hammer Curl', sets: 3, reps: 12, weight: 12 },
-      { name: 'Triceps Pushdown', sets: 3, reps: 12, weight: 25 }
-    ],
-    karin: [
-      { name: 'Plank (sn)', sets: 3, reps: 60, weight: 0 },
-      { name: 'Hanging Leg Raise', sets: 3, reps: 12, weight: 0 },
-      { name: 'Cable Crunch', sets: 3, reps: 15, weight: 25 }
-    ],
-    bacak: [
-      { name: 'Squat', sets: 4, reps: 8, weight: 70 },
-      { name: 'Leg Press', sets: 3, reps: 12, weight: 120 },
-      { name: 'Romanian Deadlift', sets: 3, reps: 10, weight: 60 }
-    ]
-  };
-
-  const DEFAULT_STATE = {
-    goalCal: 2200,
-    goalPro: 150,
-    goalCarb: 220,
-    goalFat: 70,
-    goalLabel: 'Dengeli',
-    water: 0,
-    foods: [],
-    exercises: [],
-    selectedMuscle: 'gogus',
-    profile: { height: '', weight: '', age: '', gender: 'male', activity: '1.55', goal: 'maintain' }
-  };
-
-  function loadState() {
-    try {
-      const saved = JSON.parse(localStorage.getItem('pulseFitData'));
-      if (!saved || typeof saved !== 'object') return JSON.parse(JSON.stringify(DEFAULT_STATE));
-      return {
-        ...JSON.parse(JSON.stringify(DEFAULT_STATE)),
-        ...saved,
-        foods: Array.isArray(saved.foods) ? saved.foods : [],
-        exercises: Array.isArray(saved.exercises) ? saved.exercises : [],
-        profile: { ...DEFAULT_STATE.profile, ...(saved.profile || {}) }
-      };
-    } catch (e) {
-      return JSON.parse(JSON.stringify(DEFAULT_STATE));
-    }
-  }
-
-  let state = loadState();
-
-  function saveState() {
-    try {
-      localStorage.setItem('pulseFitData', JSON.stringify(state));
-    } catch (e) {}
-    render();
-  }
-
-  function switchTab(tabId, btn) {
-    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
-    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-    const target = document.getElementById('tab-' + tabId);
-    if (target) target.classList.add('active');
-    if (btn) btn.classList.add('active');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
-
-  function calculateGoals() {
-    const h = Number(document.getElementById('pHeight').value);
-    const w = Number(document.getElementById('pWeight').value);
-    const a = Number(document.getElementById('pAge').value);
-    const g = document.getElementById('pGender').value;
-    const act = Number(document.getElementById('pActivity').value);
-    const goal = document.getElementById('pGoal').value;
-
-    if (!h || !w || !a) {
-      alert('Lütfen boy, kilo ve yaş bilgilerini gir.');
-      return;
-    }
-
-    const bmr = g === 'male' ? (10 * w + 6.25 * h - 5 * a + 5) : (10 * w + 6.25 * h - 5 * a - 161);
-    let tdee = Math.round(bmr * act);
-    let label = 'Form Koruma';
-    if (goal === 'cut') { tdee -= 400; label = 'Yağ Yakımı'; }
-    if (goal === 'bulk') { tdee += 300; label = 'Kas Kazanımı'; }
-
-    const pro = Math.round(w * 2);
-    const fat = Math.round((tdee * 0.25) / 9);
-    const carb = Math.max(50, Math.round((tdee - pro * 4 - fat * 9) / 4));
-
-    state.goalCal = tdee;
-    state.goalPro = pro;
-    state.goalCarb = carb;
-    state.goalFat = fat;
-    state.goalLabel = label;
-    state.profile = { height: h, weight: w, age: a, gender: g, activity: String(act), goal };
-    saveState();
-    alert('Hedeflerin güncellendi!\nKalori: ' + tdee + ' kcal\nProtein: ' + pro + 'g | Karb: ' + carb + 'g | Yağ: ' + fat + 'g');
-  }
-
-  function setApiKey() {
-    const current = localStorage.getItem('geminiApiKey') || '';
-    const key = prompt("Google AI Studio'dan aldığın Gemini API anahtarını yapıştır:", current);
-    if (key !== null) {
-      localStorage.setItem('geminiApiKey', key.trim());
-      render();
-    }
-  }
-
-  function handleImageSelect(event) {
-    const file = event.target.files && event.target.files[0];
-    if (!file) return;
-
-    const apiKey = localStorage.getItem('geminiApiKey');
-    if (!apiKey) {
-      alert('Önce "Profil" sekmesinden Gemini API anahtarını kaydetmelisin.');
-      return;
-    }
-
-    const img = document.getElementById('previewImg');
-    const status = document.getElementById('aiStatus');
-    const reader = new FileReader();
-
-    reader.onload = async function(e) {
-      img.src = e.target.result;
-      img.style.display = 'block';
-      status.textContent = '🤖 Yapay zeka yemeği analiz ediyor...';
-
-      try {
-        const base64Data = e.target.result.split(',')[1];
-        const mimeType = file.type || 'image/jpeg';
-
-        const response = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=' + apiKey, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{
-              parts: [
-                { text: 'Bu fotoğraftaki yemeği ve tahmini porsiyonunu analiz et. Sadece şu JSON formatında cevap ver, başka hiçbir metin ekleme: {"name":"Yemek adı (Türkçe)","cal":500,"pro":30,"carb":45,"fat":18}' },
-                { inline_data: { mime_type: mimeType, data: base64Data } }
-              ]
-            }]
-          })
-        });
-
-        const data = await response.json();
-        if (!response.ok) throw new Error((data.error && data.error.message) || 'API hatası');
-
-        const rawText = data.candidates[0].content.parts[0].text;
-        const jsonMatch = rawText.match(/\{[\s\S]*\}/);
-        if (!jsonMatch) throw new Error('Sonuç okunamadı');
-
-        const result = JSON.parse(jsonMatch[0]);
-        document.getElementById('foodName').value = result.name || '';
-        document.getElementById('foodCal').value = Math.round(result.cal) || 0;
-        document.getElementById('foodPro').value = Math.round(result.pro) || 0;
-        document.getElementById('foodCarb').value = Math.round(result.carb) || 0;
-        document.getElementById('foodFat').value = Math.round(result.fat) || 0;
-        status.textContent = '✅ Değerler dolduruldu! Kontrol edip "Öğüne Ekle"ye bas.';
-      } catch (err) {
-        status.textContent = '❌ Hata: ' + err.message;
-      }
-    };
-    reader.readAsDataURL(file);
-  }
-
-  function updateWater(delta) {
-    state.water = Math.max(0, (Number(state.water) || 0) + delta);
-    saveState();
-  }
-
-  function addFood() {
-    const name = document.getElementById('foodName').value.trim();
-    const meal = document.getElementById('foodMeal').value;
-    const cal = Number(document.getElementById('foodCal').value) || 0;
-    const pro = Number(document.getElementById('foodPro').value) || 0;
-    const carb = Number(document.getElementById('foodCarb').value) || 0;
-    const fat = Number(document.getElementById('foodFat').value) || 0;
-    if (!name || cal <= 0) {
-      alert('Lütfen yemek adı ve kalori gir.');
-      return;
-    }
-    state.foods.push({ id: Date.now(), name, meal, cal, pro, carb, fat });
-    ['foodName', 'foodCal', 'foodPro', 'foodCarb', 'foodFat'].forEach(id => {
-      document.getElementById(id).value = '';
-    });
-    document.getElementById('previewImg').style.display = 'none';
-    document.getElementById('aiStatus').textContent = '';
-    saveState();
-  }
-
-  function deleteFood(id) {
-    state.foods = state.foods.filter(f => f.id !== id);
-    saveState();
-  }
-
-  function selectMuscle(muscle) {
-    state.selectedMuscle = muscle;
-    saveState();
-  }
-
-  function addRecommended(name, sets, reps, weight) {
-    state.exercises.push({ id: Date.now() + Math.floor(Math.random() * 1000), name, sets, reps, weight, done: false });
-    saveState();
-  }
-
-  function toggleExercise(id) {
-    const ex = state.exercises.find(e => e.id === id);
-    if (ex) ex.done = !ex.done;
-    saveState();
-  }
-
-  function deleteExercise(id) {
-    state.exercises = state.exercises.filter(e => e.id !== id);
-    saveState();
-  }
-
-  function resetDay() {
-    if (confirm('Bugünkü yemek ve su kayıtları silinecek. Emin misin?')) {
-      state.foods = [];
-      state.water = 0;
-      state.exercises.forEach(e => { e.done = false; });
-      saveState();
-    }
-  }
-
-  let timerInterval = null;
-  function startTimer(seconds) {
-    stopTimer();
-    let remaining = seconds;
-    const display = document.getElementById('timerDisplay');
-    const tick = () => {
-      display.textContent = String(Math.floor(remaining / 60)).padStart(2, '0') + ':' + String(remaining % 60).padStart(2, '0');
-    };
-    tick();
-    timerInterval = setInterval(() => {
-      remaining--;
-      if (remaining <= 0) {
-        stopTimer();
-        display.textContent = 'BİTTİ!';
-        if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
-      } else {
-        tick();
-      }
-    }, 1000);
-  }
-  function stopTimer() {
-    clearInterval(timerInterval);
-    document.getElementById('timerDisplay').textContent = '00:00';
-  }
-
-  function render() {
-    try {
-      const dateEl = document.getElementById('todayDate');
-      if (dateEl) {
-        dateEl.textContent = new Date().toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' });
-      }
-
-      const totalCal = state.foods.reduce((s, f) => s + (Number(f.cal) || 0), 0);
-      const totalPro = state.foods.reduce((s, f) => s + (Number(f.pro) || 0), 0);
-      const totalCarb = state.foods.reduce((s, f) => s + (Number(f.carb) || 0), 0);
-      const totalFat = state.foods.reduce((s, f) => s + (Number(f.fat) || 0), 0);
-
-      document.getElementById('totalCal').textContent = totalCal;
-      document.getElementById('goalCalText').textContent = '/ ' + state.goalCal + ' kcal';
-      document.getElementById('goalBadge').textContent = state.goalLabel || 'Dengeli';
-      const rem = state.goalCal - totalCal;
-      document.getElementById('remainingCal').textContent = rem >= 0 ? rem + ' kcal kaldı' : Math.abs(rem) + ' kcal aşıldı';
-
-      document.getElementById('totalPro').textContent = totalPro + ' / ' + state.goalPro + 'g';
-      document.getElementById('totalCarb').textContent = totalCarb + ' / ' + state.goalCarb + 'g';
-      document.getElementById('totalFat').textContent = totalFat + ' / ' + state.goalFat + 'g';
-
-      document.getElementById('barPro').style.width = Math.min(100, (totalPro / (state.goalPro || 1)) * 100) + '%';
-      document.getElementById('barCarb').style.width = Math.min(100, (totalCarb / (state.goalCarb || 1)) * 100) + '%';
-      document.getElementById('barFat').style.width = Math.min(100, (totalFat / (state.goalFat || 1)) * 100) + '%';
-
-      const pct = Math.min(100, (totalCal / (state.goalCal || 1)) * 100);
-      const color = totalCal > state.goalCal ? '#ef4444' : '#38bdf8';
-      document.getElementById('calRing').style.background = 'conic-gradient(' + color + ' ' + ((pct / 100) * 360) + 'deg, #1e293b ' + ((pct / 100) * 360) + 'deg)';
-
-      const wPct = Math.min(100, Math.round(((state.water || 0) / 10) * 100));
-      document.getElementById('waterCount').textContent = state.water || 0;
-      document.getElementById('waterPct').textContent = wPct + '%';
-      document.getElementById('waterBar').style.width = wPct + '%';
-
-      const hasKey = Boolean(localStorage.getItem('geminiApiKey'));
-      const statusEl = document.getElementById('apiKeyStatus');
-      statusEl.textContent = hasKey ? '✅ Bağlı' : '⚠️ Girilmedi';
-      statusEl.style.color = hasKey ? '#10b981' : '#f59e0b';
-
-      if (state.profile) {
-        document.getElementById('pHeight').value = state.profile.height || '';
-        document.getElementById('pWeight').value = state.profile.weight || '';
-        document.getElementById('pAge').value = state.profile.age || '';
-        document.getElementById('pGender').value = state.profile.gender || 'male';
-        document.getElementById('pActivity').value = state.profile.activity || '1.55';
-        document.getElementById('pGoal').value = state.profile.goal || 'maintain';
-      }
-
-      const foodList = document.getElementById('foodList');
-      foodList.innerHTML = state.foods.length === 0
-        ? '<p style="color:var(--muted); font-size:0.86rem;">Henüz yemek eklenmedi.</p>'
-        : state.foods.map(f =>
-            '<div class="list-item"><div class="list-info"><strong>' + f.name + '</strong><span>' + f.meal + ' • ' + f.cal + ' kcal (P:' + f.pro + 'g K:' + f.carb + 'g Y:' + f.fat + 'g)</span></div><button type="button" class="btn-sm btn-danger" onclick="deleteFood(' + f.id + ')">Sil</button></div>'
-          ).join('');
-
-      const m = RECOMMENDED[state.selectedMuscle] ? state.selectedMuscle : 'gogus';
-      document.querySelectorAll('.muscle-part').forEach(el => {
-        el.classList.toggle('active', el.dataset.muscle === m);
-      });
-      document.querySelectorAll('.chip').forEach(el => {
-        el.classList.toggle('active', el.dataset.chip === m);
-      });
-
-      const names = { gogus: 'Göğüs', sirt: 'Sırt', omuz: 'Omuz', kol: 'Kol', karin: 'Karın', bacak: 'Bacak' };
-      document.getElementById('recTitle').textContent = 'Önerilen ' + names[m] + ' Hareketleri';
-      document.getElementById('recommendedList').innerHTML = RECOMMENDED[m].map(r =>
-        '<div class="list-item"><div class="list-info"><strong>' + r.name + '</strong><span>' + r.sets + ' Set × ' + r.reps + ' Tekrar • ' + r.weight + ' kg</span></div><button type="button" class="btn-sm" onclick="addRecommended(\'' + r.name + '\', ' + r.sets + ', ' + r.reps + ', ' + r.weight + ')">+ Ekle</button></div>'
-      ).join('');
-
-      const workoutList = document.getElementById('workoutList');
-      workoutList.innerHTML = state.exercises.length === 0
-        ? '<p style="color:var(--muted); font-size:0.86rem;">Yukarıdan bir kas bölgesine dokunup hareket ekleyebilirsin.</p>'
-        : state.exercises.map(e =>
-            '<div class="list-item"><div class="list-info" onclick="toggleExercise(' + e.id + ')" style="cursor:pointer; flex:1;"><strong class="' + (e.done ? 'done-text' : '') + '">' + (e.done ? '✅ ' : '⬜ ') + e.name + '</strong><span>' + e.sets + ' Set × ' + e.reps + ' Tekrar • ' + e.weight + ' kg</span></div><button type="button" class="btn-sm btn-danger" onclick="deleteExercise(' + e.id + ')">Sil</button></div>'
-          ).join('');
-    } catch (err) {
-      console.error('Render hatası:', err);
-    }
-  }
-
-  render();
-</script>
-</body>
-</html>
+    .h-col { flex: 1; min-width: 14px; display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; }
+    .h-bar { width: 100%; max-width: 22px; background: linear-gradient(180deg, var(--accent), var(--accent2)); border-radius: 5px 5px 0 0; min
