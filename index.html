@@ -3,231 +3,394 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#05070e" />
+  <meta name="theme-color" content="#04060d" />
   <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" href="./icon-512.png" />
   <link rel="apple-touch-icon" href="./icon-512.png" />
   <title>PulseFit AI</title>
   <style>
     :root {
-      --bg: #05070e;
-      --card: rgba(17, 24, 42, 0.9);
-      --border: rgba(255, 255, 255, 0.08);
+      --bg: #04060d;
+      --bg-card: rgba(13, 19, 36, 0.72);
+      --bg-card-solid: #0c1224;
+      --border: rgba(56, 189, 248, 0.14);
+      --border-soft: rgba(255, 255, 255, 0.07);
       --text: #f8fafc;
-      --muted: #8b9bb4;
-      --accent: #38bdf8;
-      --accent2: #6366f1;
+      --muted: #8b9bb8;
+      --cyan: #22d3ee;
+      --blue: #38bdf8;
+      --indigo: #6366f1;
+      --purple: #c084fc;
       --green: #10b981;
-      --red: #ef4444;
       --orange: #f59e0b;
+      --red: #ef4444;
+      --grad-brand: linear-gradient(135deg, #22d3ee 0%, #6366f1 55%, #c084fc 100%);
+      --grad-btn: linear-gradient(135deg, #06b6d4 0%, #6366f1 60%, #a855f7 100%);
+      --shadow-glow: 0 12px 34px -8px rgba(34, 211, 238, 0.18), 0 0 0 1px var(--border);
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
-    body {
-      background: radial-gradient(circle at 50% 0%, #141e38 0%, var(--bg) 52%);
-      color: var(--text);
-      padding-bottom: 100px;
-      min-height: 100vh;
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       -webkit-tap-highlight-color: transparent;
-      overflow-x: hidden;
     }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      padding-bottom: 108px;
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Neon Cyber Arka Plan Işıkları (Logo ile Birebir) */
+    body::before, body::after {
+      content: '';
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(95px);
+      z-index: -1;
+      pointer-events: none;
+      opacity: 0.42;
+    }
+    body::before {
+      width: 320px; height: 320px;
+      top: -90px; left: -80px;
+      background: radial-gradient(circle, #06b6d4, transparent 70%);
+    }
+    body::after {
+      width: 340px; height: 340px;
+      top: 120px; right: -110px;
+      background: radial-gradient(circle, #a855f7, transparent 70%);
+    }
+
+    /* Toast Bildirimi */
+    #toast {
+      position: fixed;
+      top: 74px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      background: rgba(13, 19, 36, 0.94);
+      border: 1px solid rgba(34, 211, 238, 0.45);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6), 0 0 20px rgba(34, 211, 238, 0.2);
+      color: #e0f2fe;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 9px 16px;
+      border-radius: 999px;
+      z-index: 2000;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      white-space: nowrap;
+      backdrop-filter: blur(14px);
+    }
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Üst Bar */
     header {
-      padding: 16px 20px;
-      background: rgba(5, 7, 14, 0.85);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      position: sticky; top: 0; z-index: 50;
-      display: flex; justify-content: space-between; align-items: center;
-      border-bottom: 1px solid var(--border);
+      padding: 14px 18px;
+      background: rgba(4, 6, 13, 0.72);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
     }
     .brand { display: flex; align-items: center; gap: 10px; }
     .brand-icon {
-      width: 34px; height: 34px; border-radius: 10px;
+      width: 36px; height: 36px;
+      border-radius: 11px;
       overflow: hidden;
-      border: 1px solid rgba(56,189,248,0.35);
+      background: #090e1c;
+      border: 1px solid rgba(34, 211, 238, 0.45);
+      box-shadow: 0 0 16px rgba(99, 102, 241, 0.35);
       display: flex; align-items: center; justify-content: center;
-      background: #0b1120;
     }
     .brand-icon img { width: 100%; height: 100%; object-fit: cover; }
     header h1 {
-      font-size: 1.2rem; font-weight: 800; letter-spacing: -0.4px;
-      background: linear-gradient(90deg, #e0f2fe, var(--accent), #a5b4fc);
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      font-size: 1.22rem;
+      font-weight: 800;
+      letter-spacing: -0.4px;
+      background: var(--grad-brand);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
     }
-    .header-right { display: flex; align-items: center; gap: 8px; }
+    .header-right { display: flex; align-items: center; gap: 7px; }
     .badge {
-      font-size: 0.74rem; font-weight: 600; color: var(--muted);
-      background: rgba(255,255,255,0.05); padding: 5px 10px;
-      border-radius: 999px; border: 1px solid var(--border);
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.05);
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border-soft);
     }
     .streak-pill {
-      font-size: 0.76rem; font-weight: 700; color: #fdba74;
-      background: rgba(245, 158, 11, 0.14); padding: 5px 10px;
-      border-radius: 999px; border: 1px solid rgba(245, 158, 11, 0.35);
+      font-size: 0.73rem;
+      font-weight: 700;
+      color: #fde68a;
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(239, 68, 68, 0.14));
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(245, 158, 11, 0.38);
     }
-    .container { padding: 16px; max-width: 500px; margin: 0 auto; }
-    .tab-content { display: none; }
-    .tab-content.active { display: block; animation: slideUp 0.22s ease; }
-    @keyframes slideUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 
+    .container { padding: 14px 16px; max-width: 500px; margin: 0 auto; }
+    .tab-content { display: none; }
+    .tab-content.active {
+      display: block;
+      animation: tabEnter 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes tabEnter {
+      from { opacity: 0; transform: translateY(12px) scale(0.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Cam Kartlar */
     .card {
-      background: var(--card);
+      background: var(--bg-card);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
       border: 1px solid var(--border);
-      border-radius: 22px;
+      border-radius: 24px;
       padding: 18px;
       margin-bottom: 14px;
-      box-shadow: 0 12px 28px rgba(0,0,0,0.38);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      position: relative;
+      overflow: hidden;
+    }
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 16%; right: 16%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(34, 211, 238, 0.4), rgba(192, 132, 252, 0.4), transparent);
     }
     .card h2 {
-      font-size: 0.96rem; font-weight: 700; margin-bottom: 14px;
-      display: flex; justify-content: space-between; align-items: center;
-      color: #e2e8f0; gap: 8px;
+      font-size: 0.94rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #f1f5f9;
+      gap: 8px;
+      letter-spacing: -0.2px;
     }
 
-    /* Kalori Halkası */
-    .ring-wrap { display: flex; flex-direction: column; align-items: center; margin: 4px 0 16px; }
-    .ring {
-      width: 170px; height: 170px; border-radius: 50%;
-      background: conic-gradient(var(--accent) 0deg, #1e293b 0deg);
-      display: flex; align-items: center; justify-content: center;
-      box-shadow: 0 0 32px rgba(56, 189, 248, 0.16);
-      transition: background 0.35s ease;
+    /* Neon SVG Kalori Halkası */
+    .ring-wrap { display: flex; flex-direction: column; align-items: center; margin: 2px 0 16px; position: relative; }
+    .svg-ring-box { position: relative; width: 182px; height: 182px; display: flex; align-items: center; justify-content: center; }
+    .svg-ring-box svg { width: 182px; height: 182px; transform: rotate(-90deg); filter: drop-shadow(0 0 14px rgba(34, 211, 238, 0.25)); }
+    .ring-bg { fill: none; stroke: rgba(255, 255, 255, 0.06); stroke-width: 13; }
+    .ring-progress {
+      fill: none;
+      stroke: url(#pulseGrad);
+      stroke-width: 13;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.55s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .ring-inner {
-      width: 138px; height: 138px; border-radius: 50%;
-      background: #0a0f1d;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
+    .ring-progress.over { stroke: url(#overGrad); }
+    .ring-center {
+      position: absolute;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
     }
-    .ring-inner .big { font-size: 2.1rem; font-weight: 800; letter-spacing: -1px; }
-    .ring-inner .small { font-size: 0.78rem; color: var(--muted); }
+    .ring-center .big {
+      font-size: 2.3rem;
+      font-weight: 800;
+      letter-spacing: -1.2px;
+      line-height: 1.05;
+      background: linear-gradient(180deg, #ffffff, #bae6fd);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .ring-center .small { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
     .remaining-pill {
-      margin-top: 10px; font-size: 0.8rem; font-weight: 600;
-      color: var(--accent); background: rgba(56,189,248,0.1);
-      padding: 5px 12px; border-radius: 999px; border: 1px solid rgba(56,189,248,0.2);
+      margin-top: 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--cyan);
+      background: rgba(34, 211, 238, 0.1);
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(34, 211, 238, 0.28);
+      box-shadow: 0 0 16px rgba(34, 211, 238, 0.12);
     }
-
-    /* Enerji Dengesi Kartı */
-    .balance-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; }
-    .bal-box { background: rgba(5, 7, 14, 0.65); padding: 12px 6px; border-radius: 14px; border: 1px solid var(--border); }
-    .bal-box span { display: block; font-size: 0.68rem; color: var(--muted); margin-bottom: 4px; }
-    .bal-box strong { font-size: 0.98rem; }
-    .bal-breakdown {
-      display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px;
-      margin-top: 10px; font-size: 0.72rem; color: var(--muted);
-      background: rgba(5, 7, 14, 0.45); padding: 10px; border-radius: 12px; border: 1px solid var(--border);
-    }
-    .bal-breakdown div { display: flex; justify-content: space-between; }
-    .bal-breakdown b { color: #e2e8f0; }
 
     /* Makrolar */
     .macros { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
     .macro-box {
-      background: rgba(5, 7, 14, 0.65); padding: 11px 10px;
-      border-radius: 14px; border: 1px solid var(--border);
+      background: rgba(4, 6, 13, 0.55);
+      padding: 11px 10px;
+      border-radius: 16px;
+      border: 1px solid var(--border-soft);
     }
-    .macro-box span { display: block; font-size: 0.71rem; color: var(--muted); margin-bottom: 3px; }
-    .macro-box strong { font-size: 0.84rem; color: var(--text); }
-    .bar-bg { height: 5px; background: #1e293b; border-radius: 99px; margin-top: 7px; overflow: hidden; }
-    .bar-fill { height: 100%; width: 0%; border-radius: 99px; transition: width 0.35s ease; }
+    .macro-box span { display: block; font-size: 0.7rem; color: var(--muted); margin-bottom: 3px; font-weight: 500; }
+    .macro-box strong { font-size: 0.83rem; color: #f8fafc; }
+    .bar-bg { height: 6px; background: rgba(255, 255, 255, 0.07); border-radius: 99px; margin-top: 7px; overflow: hidden; }
+    .bar-fill { height: 100%; width: 0%; border-radius: 99px; transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
+
+    /* Kalori Dengesi */
+    .balance-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; }
+    .bal-box {
+      background: rgba(4, 6, 13, 0.58);
+      padding: 12px 6px;
+      border-radius: 16px;
+      border: 1px solid var(--border-soft);
+    }
+    .bal-box span { display: block; font-size: 0.67rem; color: var(--muted); margin-bottom: 4px; }
+    .bal-box strong { font-size: 0.96rem; font-weight: 800; }
+    .bal-breakdown {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;
+      margin-top: 10px; font-size: 0.72rem; color: var(--muted);
+      background: rgba(4, 6, 13, 0.45);
+      padding: 11px 12px;
+      border-radius: 14px;
+      border: 1px solid var(--border-soft);
+    }
+    .bal-breakdown div { display: flex; justify-content: space-between; align-items: center; }
+    .bal-breakdown b { color: #e2e8f0; font-weight: 700; }
 
     /* Rozetler */
     .badges-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     .ach-badge {
-      background: rgba(5, 7, 14, 0.6); border: 1px solid var(--border);
-      border-radius: 14px; padding: 10px 6px; text-align: center;
-      opacity: 0.4; filter: grayscale(1); transition: 0.25s ease;
+      background: rgba(4, 6, 13, 0.52);
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 11px 6px;
+      text-align: center;
+      opacity: 0.38;
+      filter: grayscale(1);
+      transition: 0.25s ease;
     }
     .ach-badge.unlocked {
-      opacity: 1; filter: none;
-      border-color: rgba(56, 189, 248, 0.45);
-      background: rgba(56, 189, 248, 0.08);
+      opacity: 1;
+      filter: none;
+      border-color: rgba(34, 211, 238, 0.42);
+      background: linear-gradient(145deg, rgba(34, 211, 238, 0.1), rgba(168, 85, 247, 0.1));
+      box-shadow: 0 0 18px rgba(34, 211, 238, 0.12);
     }
-    .ach-badge .icon { font-size: 1.35rem; display: block; margin-bottom: 3px; }
-    .ach-badge .title { font-size: 0.7rem; font-weight: 700; color: #e2e8f0; display: block; }
+    .ach-badge .icon { font-size: 1.4rem; display: block; margin-bottom: 3px; }
+    .ach-badge .title { font-size: 0.7rem; font-weight: 700; color: #f1f5f9; display: block; }
     .ach-badge .desc { font-size: 0.62rem; color: var(--muted); }
 
     /* Geçmiş Grafiği */
-    .seg-control { display: flex; background: #070b14; padding: 3px; border-radius: 10px; border: 1px solid var(--border); }
+    .seg-control { display: flex; background: rgba(4, 6, 13, 0.75); padding: 3px; border-radius: 11px; border: 1px solid var(--border-soft); }
     .seg-btn {
-      width: auto; padding: 5px 10px; font-size: 0.72rem; border-radius: 8px;
+      width: auto; padding: 5px 11px; font-size: 0.72rem; border-radius: 8px;
       background: transparent; color: var(--muted); font-weight: 600;
     }
-    .seg-btn.active { background: rgba(56,189,248,0.18); color: var(--accent); }
+    .seg-btn.active {
+      background: linear-gradient(135deg, rgba(34, 211, 238, 0.22), rgba(168, 85, 247, 0.22));
+      color: #e0f2fe;
+      border: 1px solid rgba(34, 211, 238, 0.3);
+    }
     .history-chart {
-      display: flex; align-items: flex-end; gap: 4px; height: 96px;
-      padding: 8px 4px 0; border-bottom: 1px solid var(--border);
+      display: flex; align-items: flex-end; gap: 5px; height: 100px;
+      padding: 8px 4px 0; border-bottom: 1px solid var(--border-soft);
       overflow-x: auto;
     }
     .h-col { flex: 1; min-width: 14px; display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; }
-    .h-bar { width: 100%; max-width: 22px; background: linear-gradient(180deg, var(--accent), var(--accent2)); border-radius: 5px 5px 0 0; min-height: 4px; transition: height 0.3s ease; }
+    .h-bar {
+      width: 100%; max-width: 22px;
+      background: linear-gradient(180deg, #22d3ee, #6366f1, #a855f7);
+      border-radius: 6px 6px 0 0; min-height: 4px;
+      transition: height 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
     .h-bar.over { background: linear-gradient(180deg, #ef4444, #f97316); }
-    .h-lbl { font-size: 0.58rem; color: var(--muted); margin-top: 4px; white-space: nowrap; }
+    .h-lbl { font-size: 0.58rem; color: var(--muted); margin-top: 5px; white-space: nowrap; }
     .stat-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; text-align: center; }
-    .stat-mini { background: rgba(5,7,14,0.6); padding: 8px; border-radius: 12px; border: 1px solid var(--border); }
-    .stat-mini span { display: block; font-size: 0.68rem; color: var(--muted); }
-    .stat-mini strong { font-size: 0.9rem; color: var(--text); }
+    .stat-mini { background: rgba(4, 6, 13, 0.55); padding: 9px; border-radius: 13px; border: 1px solid var(--border-soft); }
+    .stat-mini span { display: block; font-size: 0.67rem; color: var(--muted); }
+    .stat-mini strong { font-size: 0.92rem; color: #f8fafc; }
 
     /* Formlar & Butonlar */
-    label { display: block; font-size: 0.76rem; color: var(--muted); margin-bottom: 5px; font-weight: 500; }
+    label { display: block; font-size: 0.74rem; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
     input, select {
-      width: 100%; padding: 12px; margin-bottom: 10px;
-      border-radius: 13px; border: 1px solid #243047;
-      background: #070b14; color: var(--text); font-size: 0.92rem; outline: none;
+      width: 100%; padding: 12px 13px; margin-bottom: 10px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      background: rgba(4, 6, 13, 0.75);
+      color: var(--text); font-size: 0.92rem; outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
     }
-    input:focus, select:focus { border-color: var(--accent); }
-    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    input:focus, select:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.16);
+    }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
     .row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
     button {
-      width: 100%; padding: 12px 14px; border: none; border-radius: 13px;
-      background: linear-gradient(135deg, #0ea5e9, #6366f1);
+      width: 100%; padding: 13px 14px; border: none; border-radius: 14px;
+      background: var(--grad-btn);
       color: #ffffff; font-weight: 700; font-size: 0.92rem;
       cursor: pointer; touch-action: manipulation;
+      box-shadow: 0 6px 20px rgba(99, 102, 241, 0.32);
+      transition: transform 0.14s ease, opacity 0.14s ease, box-shadow 0.2s ease;
     }
-    button:active { opacity: 0.86; transform: scale(0.98); }
-    .btn-sm { width: auto; padding: 6px 10px; font-size: 0.75rem; border-radius: 9px; }
-    .btn-danger { background: rgba(239,68,68,0.16); color: #fca5a5; border: 1px solid rgba(239,68,68,0.3); }
-    .btn-outline { background: rgba(255,255,255,0.04); border: 1px solid #2a3750; color: var(--text); }
-    .btn-gal { background: rgba(56,189,248,0.12); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.32); }
-    .btn-green { background: rgba(16,185,129,0.18); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.35); }
+    button:active { opacity: 0.88; transform: scale(0.97); }
+    .btn-sm { width: auto; padding: 6px 11px; font-size: 0.74rem; border-radius: 10px; box-shadow: none; }
+    .btn-danger { background: rgba(239, 68, 68, 0.16); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.32); box-shadow: none; }
+    .btn-outline { background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.12); color: var(--text); box-shadow: none; }
+    .btn-gal { background: rgba(34, 211, 238, 0.13); color: #a5f3fc; border: 1px solid rgba(34, 211, 238, 0.35); box-shadow: none; }
+    .btn-green { background: rgba(16, 185, 129, 0.16); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.35); box-shadow: none; }
 
     /* Fotoğraf Alanı */
     #previewImg {
       width: 100%; max-height: 230px; object-fit: cover;
-      border-radius: 14px; margin-top: 12px; display: none; border: 1px solid var(--border);
+      border-radius: 16px; margin-top: 12px; display: none;
+      border: 1px solid var(--border);
     }
-    #aiStatus { font-size: 0.83rem; color: var(--accent); text-align: center; margin-top: 9px; min-height: 18px; }
+    #aiStatus { font-size: 0.82rem; color: var(--cyan); text-align: center; margin-top: 9px; min-height: 18px; }
 
     /* Kas Isı Haritası */
     .muscle-grid { display: flex; justify-content: space-around; align-items: center; gap: 8px; margin: 6px 0 10px; }
-    .body-box { text-align: center; flex: 1; background: rgba(5,7,14,0.45); padding: 10px 4px; border-radius: 16px; border: 1px solid var(--border); }
-    .body-box span { display: block; font-size: 0.72rem; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
-    .muscle-part { fill: #253147; stroke: #40506b; stroke-width: 1.2; cursor: pointer; transition: fill 0.25s ease, filter 0.25s ease; }
-    .heat-3 { fill: #dc2626 !important; stroke: #fecaca !important; filter: drop-shadow(0 0 9px rgba(220,38,38,0.85)); }
-    .heat-2 { fill: #f97316 !important; stroke: #fed7aa !important; filter: drop-shadow(0 0 5px rgba(249,115,22,0.55)); }
-    .heat-1 { fill: #fca5a5 !important; stroke: #fecaca !important; opacity: 0.82; }
-
-    .heat-legend {
-      display: flex; justify-content: center; align-items: center; gap: 12px;
-      font-size: 0.7rem; color: var(--muted); margin-bottom: 12px;
+    .body-box {
+      text-align: center; flex: 1;
+      background: rgba(4, 6, 13, 0.55);
+      padding: 12px 4px; border-radius: 18px;
+      border: 1px solid var(--border-soft);
     }
+    .body-box span { display: block; font-size: 0.7rem; color: var(--muted); margin-bottom: 6px; font-weight: 700; letter-spacing: 0.5px; }
+    .muscle-part { fill: #1e2942; stroke: #334569; stroke-width: 1.2; cursor: pointer; transition: fill 0.25s ease, filter 0.25s ease; }
+    .heat-3 { fill: #ef4444 !important; stroke: #fecaca !important; filter: drop-shadow(0 0 9px rgba(239, 68, 68, 0.85)); }
+    .heat-2 { fill: #f97316 !important; stroke: #fed7aa !important; filter: drop-shadow(0 0 5px rgba(249, 115, 22, 0.55)); }
+    .heat-1 { fill: #fca5a5 !important; stroke: #fecaca !important; opacity: 0.85; }
+    .heat-legend { display: flex; justify-content: center; align-items: center; gap: 14px; font-size: 0.71rem; color: var(--muted); margin-bottom: 12px; }
     .heat-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; vertical-align: middle; }
     .active-ex-banner {
-      background: rgba(220, 38, 38, 0.12); border: 1px solid rgba(239, 68, 68, 0.35);
-      border-radius: 12px; padding: 8px 12px; margin-bottom: 10px;
+      background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.38);
+      border-radius: 13px; padding: 8px 12px; margin-bottom: 10px;
       font-size: 0.78rem; color: #fecaca; display: none; justify-content: space-between; align-items: center;
     }
-
     .muscle-chips { display: flex; flex-wrap: wrap; gap: 6px; }
     .chip {
-      width: auto; padding: 6px 13px; font-size: 0.77rem; border-radius: 999px;
-      background: #0a101f; color: var(--muted); border: 1px solid #26334a;
+      width: auto; padding: 6px 13px; font-size: 0.76rem; border-radius: 999px;
+      background: rgba(4, 6, 13, 0.7); color: var(--muted); border: 1px solid var(--border-soft); box-shadow: none;
     }
-    .chip.active { background: rgba(239,68,68,0.2); color: #fecaca; border-color: #ef4444; }
+    .chip.active { background: rgba(239, 68, 68, 0.2); color: #fecaca; border-color: #ef4444; }
 
     /* Listeler */
     .list-item {
       display: flex; justify-content: space-between; align-items: center;
-      padding: 12px 0; border-bottom: 1px solid var(--border); gap: 8px;
+      padding: 12px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.05); gap: 8px;
     }
     .list-item:last-child { border-bottom: none; }
     .list-info strong { display: block; font-size: 0.92rem; color: #f1f5f9; }
@@ -237,30 +400,44 @@
     .ex-actions { display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
 
     /* Sayaç */
-    .timer-display { font-size: 2.5rem; font-weight: 800; text-align: center; color: var(--orange); margin: 4px 0 14px; letter-spacing: 1px; }
+    .timer-display {
+      font-size: 2.8rem; font-weight: 800; text-align: center;
+      background: linear-gradient(90deg, #22d3ee, #c084fc);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      margin: 4px 0 14px; letter-spacing: 2px;
+    }
 
-    /* Floating Alt Menü (5 Sekme) */
+    /* Floating Neon Alt Menü */
     .bottom-nav {
       position: fixed; bottom: 12px; left: 10px; right: 10px;
       max-width: 480px; margin: 0 auto;
-      background: rgba(14, 20, 36, 0.95);
-      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      background: rgba(10, 15, 28, 0.88);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
       display: flex; justify-content: space-around; align-items: center;
-      padding: 7px 4px; border-radius: 22px;
-      border: 1px solid rgba(255,255,255,0.1);
-      box-shadow: 0 12px 32px rgba(0,0,0,0.6);
+      padding: 7px 4px; border-radius: 24px;
+      border: 1px solid rgba(34, 211, 238, 0.2);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.75), 0 0 24px rgba(99, 102, 241, 0.14);
       z-index: 999;
     }
     .nav-btn {
       background: transparent; color: var(--muted); font-size: 0.65rem; font-weight: 600;
       display: flex; flex-direction: column; align-items: center; gap: 3px;
-      padding: 7px 8px; width: auto; border-radius: 14px;
+      padding: 7px 9px; width: auto; border-radius: 16px; box-shadow: none;
+      transition: all 0.22s ease;
     }
-    .nav-btn.active { color: #38bdf8; background: rgba(56,189,248,0.12); }
-    .nav-icon { font-size: 1.15rem; line-height: 1; }
+    .nav-btn.active {
+      color: #e0f2fe;
+      background: linear-gradient(145deg, rgba(34, 211, 238, 0.2), rgba(168, 85, 247, 0.2));
+      border: 1px solid rgba(34, 211, 238, 0.32);
+      box-shadow: 0 0 14px rgba(34, 211, 238, 0.18);
+    }
+    .nav-icon { font-size: 1.18rem; line-height: 1; }
   </style>
 </head>
 <body>
+
+<div id="toast"></div>
 
 <header>
   <div class="brand">
@@ -280,10 +457,25 @@
   <!-- ÖZET -->
   <div id="tab-home" class="tab-content active">
     <div class="card">
-      <h2>Günlük Özet <span id="goalBadge" class="badge" style="color:var(--accent);">Dengeli</span></h2>
+      <h2>Günlük Özet <span id="goalBadge" class="badge" style="color:var(--cyan);">Dengeli</span></h2>
       <div class="ring-wrap">
-        <div class="ring" id="calRing">
-          <div class="ring-inner">
+        <div class="svg-ring-box">
+          <svg viewBox="0 0 180 180">
+            <defs>
+              <linearGradient id="pulseGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#22d3ee" />
+                <stop offset="55%" stop-color="#6366f1" />
+                <stop offset="100%" stop-color="#c084fc" />
+              </linearGradient>
+              <linearGradient id="overGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#ef4444" />
+                <stop offset="100%" stop-color="#f97316" />
+              </linearGradient>
+            </defs>
+            <circle class="ring-bg" cx="90" cy="90" r="76" />
+            <circle class="ring-progress" id="calRingArc" cx="90" cy="90" r="76" stroke-dasharray="477.52" stroke-dashoffset="477.52" />
+          </svg>
+          <div class="ring-center">
             <span class="big" id="totalCal">0</span>
             <span class="small" id="goalCalText">/ 2200 kcal</span>
           </div>
@@ -294,17 +486,17 @@
         <div class="macro-box">
           <span>Protein</span>
           <strong id="totalPro">0 / 150g</strong>
-          <div class="bar-bg"><div class="bar-fill" id="barPro" style="background:#38bdf8;"></div></div>
+          <div class="bar-bg"><div class="bar-fill" id="barPro" style="background:linear-gradient(90deg,#22d3ee,#38bdf8);"></div></div>
         </div>
         <div class="macro-box">
           <span>Karb</span>
           <strong id="totalCarb">0 / 220g</strong>
-          <div class="bar-bg"><div class="bar-fill" id="barCarb" style="background:#818cf8;"></div></div>
+          <div class="bar-bg"><div class="bar-fill" id="barCarb" style="background:linear-gradient(90deg,#6366f1,#c084fc);"></div></div>
         </div>
         <div class="macro-box">
           <span>Yağ</span>
           <strong id="totalFat">0 / 70g</strong>
-          <div class="bar-bg"><div class="bar-fill" id="barFat" style="background:#f59e0b;"></div></div>
+          <div class="bar-bg"><div class="bar-fill" id="barFat" style="background:linear-gradient(90deg,#f59e0b,#fb7185);"></div></div>
         </div>
       </div>
     </div>
@@ -315,11 +507,11 @@
       <div class="balance-grid">
         <div class="bal-box">
           <span>Alınan</span>
-          <strong id="balIntake" style="color:var(--accent);">0</strong>
+          <strong id="balIntake" style="color:var(--cyan);">0</strong>
         </div>
         <div class="bal-box">
           <span>Yakılan Toplam</span>
-          <strong id="balBurned" style="color:var(--orange);">0</strong>
+          <strong id="balBurned" style="color:var(--purple);">0</strong>
         </div>
         <div class="bal-box">
           <span>Net Fark</span>
@@ -337,10 +529,10 @@
     <div class="card">
       <h2>Su Takibi <span id="waterPct" class="badge">0%</span></h2>
       <div class="bar-bg" style="height:8px; margin-bottom:14px;">
-        <div class="bar-fill" id="waterBar" style="background:linear-gradient(90deg,#0ea5e9,#10b981);"></div>
+        <div class="bar-fill" id="waterBar" style="background:linear-gradient(90deg,#22d3ee,#10b981);"></div>
       </div>
       <div style="display:flex; justify-content:space-between; align-items:center;">
-        <div><strong id="waterCount" style="font-size:1.35rem; color:var(--accent);">0</strong> <span style="font-size:0.84rem; color:var(--muted);">/ 10 bardak</span></div>
+        <div><strong id="waterCount" style="font-size:1.4rem; color:var(--cyan);">0</strong> <span style="font-size:0.84rem; color:var(--muted);">/ 10 bardak</span></div>
         <div style="display:flex; gap:8px;">
           <button type="button" class="btn-sm btn-outline" onclick="updateWater(-1)">-1</button>
           <button type="button" class="btn-sm" onclick="updateWater(1)">+1 Bardak</button>
@@ -392,7 +584,7 @@
       <h2>Yemek Ekle</h2>
       <input type="text" id="foodName" placeholder="Yemek adı ve miktar (ör: 4 haşlanmış yumurta)" />
       <button type="button" class="btn-gal" style="margin-bottom:10px;" onclick="analyzeFoodText()">✨ Yapay Zeka ile Kalori & Makro Hesapla</button>
-      <div id="aiTextStatus" style="font-size:0.8rem; color:var(--accent); text-align:center; margin-bottom:8px; min-height:16px;"></div>
+      <div id="aiTextStatus" style="font-size:0.8rem; color:var(--cyan); text-align:center; margin-bottom:8px; min-height:16px;"></div>
       <select id="foodMeal">
         <option value="Kahvaltı">Kahvaltı</option>
         <option value="Öğle">Öğle Yemeği</option>
@@ -417,7 +609,7 @@
   <!-- ANTRENMAN -->
   <div id="tab-workout" class="tab-content">
     <div class="card">
-      <h2>Kas Isı Haritası <span style="font-size:0.72rem; color:var(--muted);">Harekete veya bölgeye dokun</span></h2>
+      <h2>Kas Isı Haritası <span style="font-size:0.71rem; color:var(--muted);">Harekete veya bölgeye dokun</span></h2>
       <div class="active-ex-banner" id="activeExBanner">
         <span id="activeExName">Hareket: —</span>
         <button type="button" class="btn-sm btn-outline" style="padding:3px 8px;" onclick="clearPreviewExercise()">✕</button>
@@ -426,8 +618,8 @@
         <div class="body-box">
           <span>ÖN VÜCUT</span>
           <svg viewBox="0 0 180 340" width="142" style="filter: drop-shadow(0 6px 14px rgba(0,0,0,0.5));">
-            <ellipse cx="90" cy="28" rx="16" ry="20" fill="#2d3b55" stroke="#475569" stroke-width="1.2"/>
-            <path d="M81 46 L99 46 L102 60 L78 60 Z" fill="#253147" stroke="#475569" stroke-width="1"/>
+            <ellipse cx="90" cy="28" rx="16" ry="20" fill="#25334d" stroke="#475569" stroke-width="1.2"/>
+            <path d="M81 46 L99 46 L102 60 L78 60 Z" fill="#1e2942" stroke="#475569" stroke-width="1"/>
             <path class="muscle-part" data-part="omuz_on" data-muscle="omuz" d="M58 60 C42 62 34 74 36 92 C45 92 52 82 58 72 Z" onclick="selectMuscle('omuz')"/>
             <path class="muscle-part" data-part="omuz_on" data-muscle="omuz" d="M122 60 C138 62 146 74 144 92 C135 92 128 82 122 72 Z" onclick="selectMuscle('omuz')"/>
             <path class="muscle-part" data-part="ust_gogus" data-muscle="gogus" d="M59 62 Q75 58 89 68 L89 80 L55 78 Q53 68 59 62 Z" onclick="selectMuscle('gogus')"/>
@@ -457,8 +649,8 @@
         <div class="body-box">
           <span>ARKA VÜCUT</span>
           <svg viewBox="0 0 180 340" width="142" style="filter: drop-shadow(0 6px 14px rgba(0,0,0,0.5));">
-            <ellipse cx="90" cy="28" rx="16" ry="20" fill="#2d3b55" stroke="#475569" stroke-width="1.2"/>
-            <path d="M81 46 L99 46 L102 60 L78 60 Z" fill="#253147" stroke="#475569" stroke-width="1"/>
+            <ellipse cx="90" cy="28" rx="16" ry="20" fill="#25334d" stroke="#475569" stroke-width="1.2"/>
+            <path d="M81 46 L99 46 L102 60 L78 60 Z" fill="#1e2942" stroke="#475569" stroke-width="1"/>
             <path class="muscle-part" data-part="trapez" data-muscle="sirt" d="M78 52 L102 52 L120 64 L90 88 L60 64 Z" onclick="selectMuscle('sirt')"/>
             <path class="muscle-part" data-part="omuz_arka" data-muscle="omuz" d="M58 60 C42 62 34 74 36 92 C45 92 52 82 58 72 Z" onclick="selectMuscle('omuz')"/>
             <path class="muscle-part" data-part="omuz_arka" data-muscle="omuz" d="M122 60 C138 62 146 74 144 92 C135 92 128 82 122 72 Z" onclick="selectMuscle('omuz')"/>
@@ -480,7 +672,7 @@
         </div>
       </div>
       <div class="heat-legend">
-        <span><i style="background:#dc2626;"></i>Ana Hedef</span>
+        <span><i style="background:#ef4444;"></i>Ana Hedef</span>
         <span><i style="background:#f97316;"></i>İkincil</span>
         <span><i style="background:#fca5a5;"></i>Yardımcı</span>
       </div>
@@ -550,7 +742,7 @@
         </div>
         <button type="button" onclick="saveDailySteps()">Adımı Kaydet</button>
       </div>
-      <p style="font-size:0.75rem; color:var(--muted); margin-top:8px;">Tahmini yakım: <strong id="stepsCalPreview" style="color:var(--accent);">0 kcal</strong> (kilon ve adım sayına göre hesaplanır)</p>
+      <p style="font-size:0.75rem; color:var(--muted); margin-top:9px;">Tahmini yakım: <strong id="stepsCalPreview" style="color:var(--cyan);">0 kcal</strong> (kilon ve adım sayına göre hesaplanır)</p>
     </div>
 
     <div class="card">
@@ -561,8 +753,8 @@
         <div><span>👣 Adım Yakımı</span><b id="runStepsCal">0 kcal</b></div>
         <div><span>🏃 Toplam Koşu</span><b id="runTotalCal">0 kcal</b></div>
       </div>
-      <p style="font-size:0.78rem; color:var(--text); margin-top:10px; text-align:center;">
-        Bugün toplam yakılan: <strong id="runGrandTotal" style="color:var(--orange);">0 kcal</strong>
+      <p style="font-size:0.82rem; color:var(--text); margin-top:12px; text-align:center;">
+        Bugün toplam yakılan: <strong id="runGrandTotal" style="color:var(--purple);">0 kcal</strong>
       </p>
     </div>
 
@@ -645,6 +837,15 @@
 </nav>
 
 <script>
+  let toastTimer = null;
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
   const RECOMMENDED = {
     gogus: [
       { name: 'Bench Press', sets: 4, reps: 8, weight: 60 },
@@ -699,15 +900,7 @@
     'Romanian Deadlift': { hamstring: 3, kalca: 3, bel: 2, trapez: 1, onkol: 1 }
   };
 
-  // Koşu türlerine göre MET değerleri (Kalori = MET * kilo(kg) * saat)
-  const RUN_MET = {
-    'LISS': 6.0,
-    'HIIT': 11.5,
-    'Tempo': 9.8,
-    'Jogging': 7.5,
-    'Yürüyüş': 4.3
-  };
-
+  const RUN_MET = { 'LISS': 6.0, 'HIIT': 11.5, 'Tempo': 9.8, 'Jogging': 7.5, 'Yürüyüş': 4.3 };
   let previewExercise = null;
 
   function previewHeat(name) {
@@ -822,12 +1015,9 @@
     const a = Number(state.profile?.age) || 25;
     const g = state.profile?.gender || 'male';
     const bmr = Math.round(g === 'male' ? (10 * w + 6.25 * h - 5 * a + 5) : (10 * w + 6.25 * h - 5 * a - 161));
-    // Sindirim / Termik Etki (TEF): Protein %25, Karb %7, Yağ %2
     const tef = Math.round((totalPro * 4 * 0.25) + (totalCarb * 4 * 0.07) + (totalFat * 9 * 0.02));
-    // Adım kalorisi (kilo ve adıma göre yaklaşık)
     const steps = Number(state.dailySteps) || 0;
     const stepsCal = Math.round(steps * w * 0.00055);
-    // Koşu kalorisi
     const runCal = (state.runs || []).reduce((s, r) => s + (Number(r.cal) || 0), 0);
     const totalBurned = bmr + tef + stepsCal + runCal;
     return { bmr, tef, steps, stepsCal, runCal, totalBurned };
@@ -837,7 +1027,7 @@
     const type = document.getElementById('runType').value;
     const duration = Number(document.getElementById('runDuration').value);
     const note = document.getElementById('runNote').value.trim();
-    if (!duration || duration <= 0) return alert('Lütfen koşu süresini (dakika) gir.');
+    if (!duration || duration <= 0) return showToast('Lütfen koşu süresini gir.');
     const w = Number(state.profile?.weight) || 75;
     const met = RUN_MET[type] || 7.0;
     const cal = Math.round(met * w * (duration / 60));
@@ -845,18 +1035,21 @@
     document.getElementById('runDuration').value = '';
     document.getElementById('runNote').value = '';
     saveState();
+    showToast('🏃 ' + type + ' eklendi (+' + cal + ' kcal)');
   }
 
   function deleteRun(id) {
     state.runs = state.runs.filter(r => r.id !== id);
     saveState();
+    showToast('Koşu kaydı silindi');
   }
 
   function saveDailySteps() {
     const val = Number(document.getElementById('dailyStepsInput').value);
-    if (isNaN(val) || val < 0) return alert('Geçerli bir adım sayısı gir.');
+    if (isNaN(val) || val < 0) return showToast('Geçerli bir adım sayısı gir.');
     state.dailySteps = Math.round(val);
     saveState();
+    showToast('👣 ' + state.dailySteps + ' adım kaydedildi');
   }
 
   function computeStreak() {
@@ -935,7 +1128,7 @@
     const g = document.getElementById('pGender').value;
     const act = Number(document.getElementById('pActivity').value);
     const goal = document.getElementById('pGoal').value;
-    if (!h || !w || !a) return alert('Lütfen boy, kilo ve yaş bilgilerini gir.');
+    if (!h || !w || !a) return showToast('Boy, kilo ve yaş bilgilerini gir.');
     const bmr = g === 'male' ? (10 * w + 6.25 * h - 5 * a + 5) : (10 * w + 6.25 * h - 5 * a - 161);
     let tdee = Math.round(bmr * act);
     let label = 'Form Koruma';
@@ -947,7 +1140,7 @@
     state.goalCal = tdee; state.goalPro = pro; state.goalCarb = carb; state.goalFat = fat; state.goalLabel = label;
     state.profile = { height: h, weight: w, age: a, gender: g, activity: String(act), goal };
     saveState();
-    alert('Hedeflerin güncellendi!\nKalori: ' + tdee + ' kcal\nProtein: ' + pro + 'g | Karb: ' + carb + 'g | Yağ: ' + fat + 'g');
+    showToast('✅ Hedeflerin güncellendi (' + tdee + ' kcal)');
   }
 
   function exportBackup() {
@@ -957,7 +1150,8 @@
       const a = document.createElement('a');
       a.href = url; a.download = 'pulsefit-yedek-' + getTodayKey() + '.json';
       document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
-    } catch (e) { alert('Yedek alınırken hata oluştu: ' + e.message); }
+      showToast('💾 Yedek dosyası indirildi');
+    } catch (e) { showToast('Hata: ' + e.message); }
   }
 
   function importBackup(event) {
@@ -975,8 +1169,8 @@
           exercises: Array.isArray(parsed.exercises) ? parsed.exercises : [],
           history: (parsed.history && typeof parsed.history === 'object') ? parsed.history : {}
         };
-        saveState(); alert('✅ Yedek başarıyla yüklendi!');
-      } catch (err) { alert('❌ Yedek okunamadı: ' + err.message); }
+        saveState(); showToast('✅ Yedek başarıyla yüklendi');
+      } catch (err) { showToast('❌ Yedek okunamadı'); }
     };
     reader.readAsText(file);
   }
@@ -984,14 +1178,18 @@
   function setApiKey() {
     const current = localStorage.getItem('geminiApiKey') || '';
     const key = prompt("Google AI Studio'dan aldığın Gemini API anahtarını yapıştır:", current);
-    if (key !== null) { localStorage.setItem('geminiApiKey', key.trim()); render(); }
+    if (key !== null) {
+      localStorage.setItem('geminiApiKey', key.trim());
+      render();
+      showToast(key.trim() ? '🔑 API anahtarı kaydedildi' : 'API anahtarı temizlendi');
+    }
   }
 
   function handleImageSelect(event) {
     const file = event.target.files && event.target.files[0];
     if (!file) return;
     const apiKey = localStorage.getItem('geminiApiKey');
-    if (!apiKey) return alert('Önce "Profil" sekmesinden Gemini API anahtarını kaydetmelisin.');
+    if (!apiKey) return showToast('Önce Profil sekmesinden API anahtarını gir.');
     const img = document.getElementById('previewImg');
     const status = document.getElementById('aiStatus');
     const reader = new FileReader();
@@ -1019,6 +1217,7 @@
         document.getElementById('foodCarb').value = Math.round(result.carb) || 0;
         document.getElementById('foodFat').value = Math.round(result.fat) || 0;
         status.textContent = '✅ Değerler dolduruldu! Kontrol edip "Öğüne Ekle"ye bas.';
+        showToast('✨ Fotoğraf analiz edildi');
       } catch (err) { status.textContent = '❌ Hata: ' + err.message; }
     };
     reader.readAsDataURL(file);
@@ -1027,9 +1226,9 @@
   async function analyzeFoodText() {
     const query = document.getElementById('foodName').value.trim();
     const status = document.getElementById('aiTextStatus');
-    if (!query) return alert('Önce yemek ve miktarını yaz (ör: 4 haşlanmış yumurta).');
+    if (!query) return showToast('Önce yemek ve miktarını yaz.');
     const apiKey = localStorage.getItem('geminiApiKey');
-    if (!apiKey) return alert('Önce "Profil" sekmesinden Gemini API anahtarını kaydetmelisin.');
+    if (!apiKey) return showToast('Önce Profil sekmesinden API anahtarını gir.');
     status.textContent = '🤖 Besin değerleri hesaplanıyor...';
     try {
       const response = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=' + apiKey, {
@@ -1049,10 +1248,14 @@
       document.getElementById('foodCarb').value = Math.round(result.carb) || 0;
       document.getElementById('foodFat').value = Math.round(result.fat) || 0;
       status.textContent = '✅ Değerler dolduruldu! Kontrol edip "Öğüne Ekle"ye bas.';
+      showToast('✨ Besin değerleri hazır');
     } catch (err) { status.textContent = '❌ Hata: ' + err.message; }
   }
 
-  function updateWater(delta) { state.water = Math.max(0, (Number(state.water) || 0) + delta); saveState(); }
+  function updateWater(delta) {
+    state.water = Math.max(0, (Number(state.water) || 0) + delta);
+    saveState();
+  }
 
   function addFood() {
     const name = document.getElementById('foodName').value.trim();
@@ -1061,16 +1264,21 @@
     const pro = Number(document.getElementById('foodPro').value) || 0;
     const carb = Number(document.getElementById('foodCarb').value) || 0;
     const fat = Number(document.getElementById('foodFat').value) || 0;
-    if (!name || cal <= 0) return alert('Lütfen yemek adı ve kalori gir.');
+    if (!name || cal <= 0) return showToast('Yemek adı ve kalori gir.');
     state.foods.push({ id: Date.now(), name, meal, cal, pro, carb, fat });
     ['foodName', 'foodCal', 'foodPro', 'foodCarb', 'foodFat'].forEach(id => { document.getElementById(id).value = ''; });
     document.getElementById('previewImg').style.display = 'none';
     document.getElementById('aiStatus').textContent = '';
     document.getElementById('aiTextStatus').textContent = '';
     saveState();
+    showToast('🍽️ ' + name + ' eklendi');
   }
 
-  function deleteFood(id) { state.foods = state.foods.filter(f => f.id !== id); saveState(); }
+  function deleteFood(id) {
+    state.foods = state.foods.filter(f => f.id !== id);
+    saveState();
+    showToast('Yemek silindi');
+  }
 
   function selectMuscle(muscle) {
     previewExercise = null;
@@ -1086,6 +1294,7 @@
     const banner = document.getElementById('activeExBanner');
     banner.style.display = 'flex';
     document.getElementById('activeExName').textContent = '🎯 ' + name + ' etki alanı';
+    showToast('💪 ' + name + ' eklendi');
   }
 
   function bumpWeight(id, delta) {
@@ -1095,6 +1304,7 @@
     ex.weight = Math.max(0, ex.prevWeight + delta);
     if (delta > 0) state.hasPR = true;
     saveState();
+    showToast('📈 Yeni ağırlık: ' + ex.weight + ' kg');
   }
 
   function toggleExercise(id) {
@@ -1108,7 +1318,11 @@
     document.getElementById('activeExName').textContent = '🎯 ' + ex.name + ' etki alanı';
   }
 
-  function deleteExercise(id) { state.exercises = state.exercises.filter(e => e.id !== id); saveState(); }
+  function deleteExercise(id) {
+    state.exercises = state.exercises.filter(e => e.id !== id);
+    saveState();
+    showToast('Hareket silindi');
+  }
 
   function resetDay() {
     if (confirm('Bugünkü yemek, koşu, adım ve su kayıtları silinecek (geçmiş günler korunur). Emin misin?')) {
@@ -1116,6 +1330,7 @@
       state.exercises.forEach(e => { e.done = false; });
       delete state.history[getTodayKey()];
       saveState();
+      showToast('Günlük veriler sıfırlandı');
     }
   }
 
@@ -1128,8 +1343,12 @@
     tick();
     timerInterval = setInterval(() => {
       remaining--;
-      if (remaining <= 0) { stopTimer(); display.textContent = 'BİTTİ!'; if (navigator.vibrate) navigator.vibrate([200, 100, 200]); }
-      else tick();
+      if (remaining <= 0) {
+        stopTimer();
+        display.textContent = 'BİTTİ!';
+        if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+        showToast('⏰ Dinlenme süresi bitti!');
+      } else tick();
     }, 1000);
   }
   function stopTimer() { clearInterval(timerInterval); document.getElementById('timerDisplay').textContent = '00:00'; }
@@ -1156,10 +1375,15 @@
       document.getElementById('barPro').style.width = Math.min(100, (totalPro / (state.goalPro || 1)) * 100) + '%';
       document.getElementById('barCarb').style.width = Math.min(100, (totalCarb / (state.goalCarb || 1)) * 100) + '%';
       document.getElementById('barFat').style.width = Math.min(100, (totalFat / (state.goalFat || 1)) * 100) + '%';
-      const pct = Math.min(100, (totalCal / (state.goalCal || 1)) * 100);
-      document.getElementById('calRing').style.background = 'conic-gradient(' + (totalCal > state.goalCal ? '#ef4444' : '#38bdf8') + ' ' + ((pct / 100) * 360) + 'deg, #1e293b ' + ((pct / 100) * 360) + 'deg)';
 
-      // Kalori Dengesi (Alınan - Yakılan)
+      // SVG Kalori Halkası
+      const circum = 477.52;
+      const pct = Math.min(1, totalCal / (state.goalCal || 1));
+      const arc = document.getElementById('calRingArc');
+      arc.style.strokeDashoffset = (circum * (1 - pct)).toFixed(2);
+      arc.classList.toggle('over', totalCal > state.goalCal);
+
+      // Kalori Dengesi
       const met = computeMetabolism(totalPro, totalCarb, totalFat);
       const diff = totalCal - met.totalBurned;
       document.getElementById('balIntake').textContent = totalCal + ' kcal';
@@ -1183,7 +1407,6 @@
       document.getElementById('bdStepsCal').textContent = met.stepsCal + ' kcal';
       document.getElementById('bdRunCal').textContent = met.runCal + ' kcal';
 
-      // Koşu Sekmesi Özeti
       document.getElementById('dailyStepsInput').value = met.steps || '';
       document.getElementById('stepsCalPreview').textContent = met.stepsCal + ' kcal';
       document.getElementById('runBmr').textContent = met.bmr + ' kcal';
