@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>FitTakip</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --green: #22c55e;
+      --red: #ef4444;
+      --orange: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 85px;
+      -webkit-tap-highlight-color: transparent;
+    }
+    header {
+      padding: 18px 20px;
+      background: rgba(15, 23, 42, 0.9);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #334155;
+    }
+    header h1 { font-size: 1.25rem; font-weight: 700; color: var(--accent); }
+    .container { padding: 16px; max-width: 500px; margin: 0 auto; }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    /* Kartlar */
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+    .card h2 { font-size: 1rem; margin-bottom: 12px; color: var(--text); display: flex; justify-content: space-between; align-items: center; }
+
+    /* Dairesel Kalori Göstergesi */
+    .calorie-ring-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin: 10px 0;
+    }
+    .ring {
+      width: 160px;
+      height: 160px;
+      border-radius: 50%;
+      background: conic-gradient(var(--accent) 0deg, #334155 0deg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.3s ease;
+    }
+    .ring-inner {
+      width: 132px;
+      height: 132px;
+      border-radius: 50%;
+      background: var(--card);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .ring-inner .big { font-size: 1.8rem; font-weight: 800; }
+    .ring-inner .small { font-size: 0.75rem; color: var(--muted); }
+
+    /* Makrolar */
+    .macros { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 16px; text-align: center; }
+    .macro-box { background: #0f172a; padding: 10px; border-radius: 12px; }
+    .macro-box span { display: block; font-size: 0.75rem; color: var(--muted); }
+    .macro-box strong { font-size: 1.05rem; color: var(--accent); }
+
+    /* Formlar & Butonlar */
+    input, select {
+      width: 100%;
+      padding: 12px;
+      margin-bottom: 10px;
+      border-radius: 10px;
+      border: 1px solid #334155;
+      background: #0f172a;
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    button {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #0f172a;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+    button:active { opacity: 0.85; }
+    .btn-sm { width: auto; padding: 6px 12px; font-size: 0.8rem; border-radius: 8px; }
+    .btn-danger { background: var(--red); color: #fff; }
+    .btn-green { background: var(--green); color: #0f172a; }
+    .btn-outline { background: transparent; border: 1px solid #475569; color: var(--text); }
+
+    /* Listeler */
+    .list-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 0;
+      border-bottom: 1px solid #334155;
+    }
+    .list-item:last-child { border-bottom: none; }
+    .list-info strong { display: block; font-size: 0.95rem; }
+    .list-info span { font-size: 0.8rem; color: var(--muted); }
+    .done-text { text-decoration: line-through; color: var(--muted); }
+
+    /* Dinlenme Sayacı */
+    .timer-display {
+      font-size: 2.2rem;
+      font-weight: 800;
+      text-align: center;
+      color: var(--orange);
+      margin: 10px 0;
+    }
+
+    /* Alt Menü */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      background: #1e293b;
+      display: flex;
+      justify-content: space-around;
+      padding: 10px 0 14px;
+      border-top: 1px solid #334155;
+      z-index: 20;
+    }
+    .nav-btn {
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 12px;
+      width: auto;
+    }
+    .nav-btn.active { color: var(--accent); }
+    .nav-icon { font-size: 1.3rem; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>FitTakip</h1>
+  <span id="todayDate" style="font-size: 0.85rem; color: var(--muted);"></span>
+</header>
+
+<div class="container">
+
+  <!-- ÖZET SEKMESİ -->
+  <div id="tab-home" class="tab-content active">
+    <div class="card">
+      <h2>
+        Günlük Kalori
+        <button class="btn-sm btn-outline" onclick="changeGoal()">Hedef Ayarla</button>
+      </h2>
+      <div class="calorie-ring-wrapper">
+        <div class="ring" id="calRing">
+          <div class="ring-inner">
+            <span class="big" id="totalCal">0</span>
+            <span class="small" id="goalCalText">/ 2200 kcal</span>
+          </div>
+        </div>
+      </div>
+      <div class="macros">
+        <div class="macro-box"><span>Protein</span><strong id="totalPro">0g</strong></div>
+        <div class="macro-box"><span>Karb</span><strong id="totalCarb">0g</strong></div>
+        <div class="macro-box"><span>Yağ</span><strong id="totalFat">0g</strong></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Su Takibi</h2>
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <div>
+          <strong id="waterCount" style="font-size:1.5rem; color:var(--accent);">0</strong>
+          <span style="color:var(--muted);"> bardak (250 ml)</span>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button class="btn-sm btn-outline" onclick="updateWater(-1)">-1</button>
+          <button class="btn-sm" onclick="updateWater(1)">+1 Bardak</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Günü Sıfırla</h2>
+      <p style="font-size:0.85rem; color:var(--muted); margin-bottom:10px;">Yeni güne başlarken yemek ve su kayıtlarını temizler (antrenman listen kalır).</p>
+      <button class="btn-outline" onclick="resetDay()">Günlük Yemek & Suyu Sıfırla</button>
+    </div>
+  </div>
+
+  <!-- KALORİ SEKMESİ -->
+  <div id="tab-food" class="tab-content">
+    <div class="card">
+      <h2>Yemek Ekle</h2>
+      <input type="text" id="foodName" placeholder="Yemek adı (ör: Tavuk Pilav)" />
+      <select id="foodMeal">
+        <option value="Kahvaltı">Kahvaltı</option>
+        <option value="Öğle">Öğle Yemeği</option>
+        <option value="Akşam">Akşam Yemeği</option>
+        <option value="Ara Öğün">Ara Öğün</option>
+      </select>
+      <input type="number" id="foodCal" placeholder="Kalori (kcal)" />
+      <div class="row-3">
+        <input type="number" id="foodPro" placeholder="Prot (g)" />
+        <input type="number" id="foodCarb" placeholder="Karb (g)" />
+        <input type="number" id="foodFat" placeholder="Yağ (g)" />
+      </div>
+      <button onclick="addFood()">Öğüne Ekle</button>
+    </div>
+
+    <div class="card">
+      <h2>Bugünkü Öğünler</h2>
+      <div id="foodList"></div>
+    </div>
+  </div>
+
+  <!-- ANTRENMAN SEKMESİ -->
+  <div id="tab-workout" class="tab-content">
+    <div class="card">
+      <h2>Dinlenme Sayacı</h2>
+      <div class="timer-display" id="timerDisplay">00:00</div>
+      <div class="row-3">
+        <button class="btn-outline" onclick="startTimer(60)">60 sn</button>
+        <button class="btn-outline" onclick="startTimer(90)">90 sn</button>
+        <button class="btn-outline" onclick="startTimer(120)">120 sn</button>
+      </div>
+      <button class="btn-danger" style="margin-top:8px;" onclick="stopTimer()">Durdur</button>
+    </div>
+
+    <div class="card">
+      <h2>Hareket Ekle</h2>
+      <input type="text" id="exName" placeholder="Hareket (ör: Bench Press)" />
+      <div class="row-3">
+        <input type="number" id="exSets" placeholder="Set" />
+        <input type="number" id="exReps" placeholder="Tekrar" />
+        <input type="number" id="exWeight" placeholder="Kg" />
+      </div>
+      <button onclick="addExercise()">Programa Ekle</button>
+    </div>
+
+    <div class="card">
+      <h2>Antrenman Programım</h2>
+      <div id="workoutList"></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ALT MENÜ -->
+<nav class="bottom-nav">
+  <button class="nav-btn active" onclick="switchTab('home', this)">
+    <span class="nav-icon">📊</span><span>Özet</span>
+  </button>
+  <button class="nav-btn" onclick="switchTab('food', this)">
+    <span class="nav-icon">🍽️</span><span>Kalori</span>
+  </button>
+  <button class="nav-btn" onclick="switchTab('workout', this)">
+    <span class="nav-icon">💪</span><span>Antrenman</span>
+  </button>
+</nav>
+
+<script>
+  // Tarih gösterimi
+  document.getElementById('todayDate').textContent = new Date().toLocaleDateString('tr-TR', {
+    day: 'numeric', month: 'long'
+  });
+
+  // Veri yönetimi (LocalStorage)
+  let state = JSON.parse(localStorage.getItem('fitTakipData')) || {
+    goalCal: 2200,
+    water: 0,
+    foods: [],
+    exercises: []
+  };
+
+  function saveState() {
+    localStorage.setItem('fitTakipData', JSON.stringify(state));
+    render();
+  }
+
+  // Sekme değiştirme
+  function switchTab(tabId, btn) {
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + tabId).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  // Hedef değiştirme
+  function changeGoal() {
+    const val = prompt('Günlük kalori hedefini gir (kcal):', state.goalCal);
+    if (val && !isNaN(val) && Number(val) > 0) {
+      state.goalCal = Number(val);
+      saveState();
+    }
+  }
+
+  // Su takibi
+  function updateWater(delta) {
+    state.water = Math.max(0, state.water + delta);
+    saveState();
+  }
+
+  // Yemek ekleme / silme
+  function addFood() {
+    const name = document.getElementById('foodName').value.trim();
+    const meal = document.getElementById('foodMeal').value;
+    const cal = Number(document.getElementById('foodCal').value) || 0;
+    const pro = Number(document.getElementById('foodPro').value) || 0;
+    const carb = Number(document.getElementById('foodCarb').value) || 0;
+    const fat = Number(document.getElementById('foodFat').value) || 0;
+
+    if (!name || cal <= 0) {
+      alert('Lütfen yemek adı ve kalori değerini gir.');
+      return;
+    }
+
+    state.foods.push({ id: Date.now(), name, meal, cal, pro, carb, fat });
+    document.getElementById('foodName').value = '';
+    document.getElementById('foodCal').value = '';
+    document.getElementById('foodPro').value = '';
+    document.getElementById('foodCarb').value = '';
+    document.getElementById('foodFat').value = '';
+    saveState();
+  }
+
+  function deleteFood(id) {
+    state.foods = state.foods.filter(f => f.id !== id);
+    saveState();
+  }
+
+  // Egzersiz ekleme / tamamlama / silme
+  function addExercise() {
+    const name = document.getElementById('exName').value.trim();
+    const sets = Number(document.getElementById('exSets').value) || 3;
+    const reps = Number(document.getElementById('exReps').value) || 10;
+    const weight = Number(document.getElementById('exWeight').value) || 0;
+
+    if (!name) {
+      alert('Lütfen hareket adını gir.');
+      return;
+    }
+
+    state.exercises.push({ id: Date.now(), name, sets, reps, weight, done: false });
+    document.getElementById('exName').value = '';
+    document.getElementById('exSets').value = '';
+    document.getElementById('exReps').value = '';
+    document.getElementById('exWeight').value = '';
+    saveState();
+  }
+
+  function toggleExercise(id) {
+    const ex = state.exercises.find(e => e.id === id);
+    if (ex) ex.done = !ex.done;
+    saveState();
+  }
+
+  function deleteExercise(id) {
+    state.exercises = state.exercises.filter(e => e.id !== id);
+    saveState();
+  }
+
+  // Günü sıfırla
+  function resetDay() {
+    if (confirm('Bugünkü yemek ve su kayıtları silinecek. Emin misin?')) {
+      state.foods = [];
+      state.water = 0;
+      state.exercises.forEach(e => e.done = false);
+      saveState();
+    }
+  }
+
+  // Dinlenme Sayacı
+  let timerInterval = null;
+  function startTimer(seconds) {
+    stopTimer();
+    let remaining = seconds;
+    const display = document.getElementById('timerDisplay');
+    const updateDisplay = () => {
+      const m = String(Math.floor(remaining / 60)).padStart(2, '0');
+      const s = String(remaining % 60).padStart(2, '0');
+      display.textContent = `${m}:${s}`;
+    };
+    updateDisplay();
+    timerInterval = setInterval(() => {
+      remaining--;
+      if (remaining <= 0) {
+        stopTimer();
+        display.textContent = 'BİTTİ!';
+        if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+      } else {
+        updateDisplay();
+      }
+    }, 1000);
+  }
+  function stopTimer() {
+    clearInterval(timerInterval);
+    document.getElementById('timerDisplay').textContent = '00:00';
+  }
+
+  // Ekranı güncelleme
+  function render() {
+    const totalCal = state.foods.reduce((sum, f) => sum + f.cal, 0);
+    const totalPro = state.foods.reduce((sum, f) => sum + f.pro, 0);
+    const totalCarb = state.foods.reduce((sum, f) => sum + f.carb, 0);
+    const totalFat = state.foods.reduce((sum, f) => sum + f.fat, 0);
+
+    document.getElementById('totalCal').textContent = totalCal;
+    document.getElementById('goalCalText').textContent = `/ ${state.goalCal} kcal`;
+    document.getElementById('totalPro').textContent = `${totalPro}g`;
+    document.getElementById('totalCarb').textContent = `${totalCarb}g`;
+    document.getElementById('totalFat').textContent = `${totalFat}g`;
+    document.getElementById('waterCount').textContent = state.water;
+
+    const pct = Math.min(100, (totalCal / state.goalCal) * 100);
+    const deg = (pct / 100) * 360;
+    const color = totalCal > state.goalCal ? '#ef4444' : '#38bdf8';
+    document.getElementById('calRing').style.background = `conic-gradient(${color} ${deg}deg, #334155 ${deg}deg)`;
+
+    // Yemek listesi
+    const foodList = document.getElementById('foodList');
+    if (state.foods.length === 0) {
+      foodList.innerHTML = '<p style="color:var(--muted); font-size:0.9rem;">Henüz yemek eklenmedi.</p>';
+    } else {
+      foodList.innerHTML = state.foods.map(f => `
+        <div class="list-item">
+          <div class="list-info">
+            <strong>${f.name}</strong>
+            <span>${f.meal} • ${f.cal} kcal (P:${f.pro}g K:${f.carb}g Y:${f.fat}g)</span>
+          </div>
+          <button class="btn-sm btn-danger" onclick="deleteFood(${f.id})">Sil</button>
+        </div>
+      `).join('');
+    }
+
+    // Antrenman listesi
+    const workoutList = document.getElementById('workoutList');
+    if (state.exercises.length === 0) {
+      workoutList.innerHTML = '<p style="color:var(--muted); font-size:0.9rem;">Henüz hareket eklenmedi.</p>';
+    } else {
+      workoutList.innerHTML = state.exercises.map(e => `
+        <div class="list-item">
+          <div class="list-info" onclick="toggleExercise(${e.id})" style="cursor:pointer; flex:1;">
+            <strong class="${e.done ? 'done-text' : ''}">${e.done ? '✅ ' : '⬜ '}${e.name}</strong>
+            <span>${e.sets} Set × ${e.reps} Tekrar • ${e.weight} kg</span>
+          </div>
+          <button class="btn-sm btn-danger" onclick="deleteExercise(${e.id})">Sil</button>
+        </div>
+      `).join('');
+    }
+  }
+
+  render();
+</script>
+</body>
+</html>
