@@ -181,12 +181,27 @@
     }
     #aiStatus { font-size: 0.83rem; color: var(--accent); text-align: center; margin-top: 9px; min-height: 18px; }
 
-    /* Kas Haritası */
-    .muscle-grid { display: flex; justify-content: space-around; align-items: center; gap: 8px; margin: 6px 0 12px; }
+    /* Kas Isı Haritası */
+    .muscle-grid { display: flex; justify-content: space-around; align-items: center; gap: 8px; margin: 6px 0 10px; }
     .body-box { text-align: center; flex: 1; background: rgba(5,7,14,0.45); padding: 10px 4px; border-radius: 16px; border: 1px solid var(--border); }
     .body-box span { display: block; font-size: 0.72rem; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
-    .muscle-part { fill: #253147; stroke: #40506b; stroke-width: 1.3; cursor: pointer; transition: fill 0.18s ease, filter 0.18s ease; }
-    .muscle-part.active { fill: #ef4444; stroke: #fca5a5; filter: drop-shadow(0 0 8px rgba(239,68,68,0.75)); }
+    .muscle-part { fill: #253147; stroke: #40506b; stroke-width: 1.2; cursor: pointer; transition: fill 0.25s ease, filter 0.25s ease; }
+    /* Isı Haritası Tonları */
+    .heat-3 { fill: #dc2626 !important; stroke: #fecaca !important; filter: drop-shadow(0 0 9px rgba(220,38,38,0.85)); }
+    .heat-2 { fill: #f97316 !important; stroke: #fed7aa !important; filter: drop-shadow(0 0 5px rgba(249,115,22,0.55)); }
+    .heat-1 { fill: #fca5a5 !important; stroke: #fecaca !important; opacity: 0.82; }
+
+    .heat-legend {
+      display: flex; justify-content: center; align-items: center; gap: 12px;
+      font-size: 0.7rem; color: var(--muted); margin-bottom: 12px;
+    }
+    .heat-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; vertical-align: middle; }
+    .active-ex-banner {
+      background: rgba(220, 38, 38, 0.12); border: 1px solid rgba(239, 68, 68, 0.35);
+      border-radius: 12px; padding: 8px 12px; margin-bottom: 10px;
+      font-size: 0.78rem; color: #fecaca; display: none; justify-content: space-between; align-items: center;
+    }
+
     .muscle-chips { display: flex; flex-wrap: wrap; gap: 6px; }
     .chip {
       width: auto; padding: 6px 13px; font-size: 0.77rem; border-radius: 999px;
@@ -362,7 +377,11 @@
   <!-- ANTRENMAN -->
   <div id="tab-workout" class="tab-content">
     <div class="card">
-      <h2>Kas Haritası <span style="font-size:0.74rem; color:var(--muted);">Bölgeye dokun</span></h2>
+      <h2>Kas Isı Haritası <span style="font-size:0.72rem; color:var(--muted);">Harekete veya bölgeye dokun</span></h2>
+      <div class="active-ex-banner" id="activeExBanner">
+        <span id="activeExName">Hareket: —</span>
+        <button type="button" class="btn-sm btn-outline" style="padding:3px 8px;" onclick="clearPreviewExercise()">✕</button>
+      </div>
       <div class="muscle-grid">
         <!-- ÖN ANATOMİ -->
         <div class="body-box">
@@ -370,28 +389,35 @@
           <svg viewBox="0 0 180 340" width="142" style="filter: drop-shadow(0 6px 14px rgba(0,0,0,0.5));">
             <ellipse cx="90" cy="28" rx="16" ry="20" fill="#2d3b55" stroke="#475569" stroke-width="1.2"/>
             <path d="M81 46 L99 46 L102 60 L78 60 Z" fill="#253147" stroke="#475569" stroke-width="1"/>
-            <path class="muscle-part" data-muscle="omuz" d="M58 60 C42 62 34 74 36 92 C45 92 52 82 58 72 Z" onclick="selectMuscle('omuz')"/>
-            <path class="muscle-part" data-muscle="omuz" d="M122 60 C138 62 146 74 144 92 C135 92 128 82 122 72 Z" onclick="selectMuscle('omuz')"/>
-            <path class="muscle-part" data-muscle="gogus" d="M59 62 Q75 58 89 68 L89 96 Q70 100 54 90 Q52 74 59 62 Z" onclick="selectMuscle('gogus')"/>
-            <path class="muscle-part" data-muscle="gogus" d="M121 62 Q105 58 91 68 L91 96 Q110 100 126 90 Q128 74 121 62 Z" onclick="selectMuscle('gogus')"/>
-            <path class="muscle-part" data-muscle="kol" d="M36 93 Q28 112 31 132 L42 132 Q48 112 49 93 Z" onclick="selectMuscle('kol')"/>
-            <path class="muscle-part" data-muscle="kol" d="M31 134 Q24 156 26 176 L34 176 Q41 156 42 134 Z" onclick="selectMuscle('kol')"/>
-            <path class="muscle-part" data-muscle="kol" d="M144 93 Q152 112 149 132 L138 132 Q132 112 131 93 Z" onclick="selectMuscle('kol')"/>
-            <path class="muscle-part" data-muscle="kol" d="M149 134 Q156 156 154 176 L146 176 Q139 156 138 134 Z" onclick="selectMuscle('kol')"/>
-            <rect class="muscle-part" data-muscle="karin" x="74" y="100" width="14" height="14" rx="4" onclick="selectMuscle('karin')"/>
-            <rect class="muscle-part" data-muscle="karin" x="92" y="100" width="14" height="14" rx="4" onclick="selectMuscle('karin')"/>
-            <rect class="muscle-part" data-muscle="karin" x="74" y="117" width="14" height="14" rx="4" onclick="selectMuscle('karin')"/>
-            <rect class="muscle-part" data-muscle="karin" x="92" y="117" width="14" height="14" rx="4" onclick="selectMuscle('karin')"/>
-            <rect class="muscle-part" data-muscle="karin" x="74" y="134" width="14" height="15" rx="4" onclick="selectMuscle('karin')"/>
-            <rect class="muscle-part" data-muscle="karin" x="92" y="134" width="14" height="15" rx="4" onclick="selectMuscle('karin')"/>
-            <path class="muscle-part" data-muscle="karin" d="M75 152 L88 152 L88 176 Q80 174 74 166 Z" onclick="selectMuscle('karin')"/>
-            <path class="muscle-part" data-muscle="karin" d="M105 152 L92 152 L92 176 Q100 174 106 166 Z" onclick="selectMuscle('karin')"/>
-            <path class="muscle-part" data-muscle="karin" d="M56 96 L71 102 L71 156 L58 152 Q52 124 56 96 Z" onclick="selectMuscle('karin')"/>
-            <path class="muscle-part" data-muscle="karin" d="M124 96 L109 102 L109 156 L122 152 Q128 124 124 96 Z" onclick="selectMuscle('karin')"/>
-            <path class="muscle-part" data-muscle="bacak" d="M56 178 Q64 172 86 184 L84 248 Q68 254 58 242 Q50 212 56 178 Z" onclick="selectMuscle('bacak')"/>
-            <path class="muscle-part" data-muscle="bacak" d="M124 178 Q116 172 94 184 L96 248 Q112 254 122 242 Q130 212 124 178 Z" onclick="selectMuscle('bacak')"/>
-            <path class="muscle-part" data-muscle="bacak" d="M60 256 Q72 252 82 260 L78 318 Q68 322 62 314 Q56 286 60 256 Z" onclick="selectMuscle('bacak')"/>
-            <path class="muscle-part" data-muscle="bacak" d="M120 256 Q108 252 98 260 L102 318 Q112 322 118 314 Q124 286 120 256 Z" onclick="selectMuscle('bacak')"/>
+            <!-- Omuzlar (Ön Deltoid) -->
+            <path class="muscle-part" data-part="omuz_on" data-muscle="omuz" d="M58 60 C42 62 34 74 36 92 C45 92 52 82 58 72 Z" onclick="selectMuscle('omuz')"/>
+            <path class="muscle-part" data-part="omuz_on" data-muscle="omuz" d="M122 60 C138 62 146 74 144 92 C135 92 128 82 122 72 Z" onclick="selectMuscle('omuz')"/>
+            <!-- Göğüs (Üst & Alt) -->
+            <path class="muscle-part" data-part="ust_gogus" data-muscle="gogus" d="M59 62 Q75 58 89 68 L89 80 L55 78 Q53 68 59 62 Z" onclick="selectMuscle('gogus')"/>
+            <path class="muscle-part" data-part="ust_gogus" data-muscle="gogus" d="M121 62 Q105 58 91 68 L91 80 L125 78 Q127 68 121 62 Z" onclick="selectMuscle('gogus')"/>
+            <path class="muscle-part" data-part="alt_gogus" data-muscle="gogus" d="M55 79 L89 81 L89 96 Q70 100 54 90 Q53 84 55 79 Z" onclick="selectMuscle('gogus')"/>
+            <path class="muscle-part" data-part="alt_gogus" data-muscle="gogus" d="M125 79 L91 81 L91 96 Q110 100 126 90 Q127 84 125 79 Z" onclick="selectMuscle('gogus')"/>
+            <!-- Biceps & Önkol -->
+            <path class="muscle-part" data-part="biceps" data-muscle="kol" d="M36 93 Q28 112 31 132 L42 132 Q48 112 49 93 Z" onclick="selectMuscle('kol')"/>
+            <path class="muscle-part" data-part="onkol" data-muscle="kol" d="M31 134 Q24 156 26 176 L34 176 Q41 156 42 134 Z" onclick="selectMuscle('kol')"/>
+            <path class="muscle-part" data-part="biceps" data-muscle="kol" d="M144 93 Q152 112 149 132 L138 132 Q132 112 131 93 Z" onclick="selectMuscle('kol')"/>
+            <path class="muscle-part" data-part="onkol" data-muscle="kol" d="M149 134 Q156 156 154 176 L146 176 Q139 156 138 134 Z" onclick="selectMuscle('kol')"/>
+            <!-- Karın (Üst, Alt & Oblik) -->
+            <rect class="muscle-part" data-part="ust_karin" data-muscle="karin" x="74" y="100" width="14" height="14" rx="4" onclick="selectMuscle('karin')"/>
+            <rect class="muscle-part" data-part="ust_karin" data-muscle="karin" x="92" y="100" width="14" height="14" rx="4" onclick="selectMuscle('karin')"/>
+            <rect class="muscle-part" data-part="ust_karin" data-muscle="karin" x="74" y="117" width="14" height="14" rx="4" onclick="selectMuscle('karin')"/>
+            <rect class="muscle-part" data-part="ust_karin" data-muscle="karin" x="92" y="117" width="14" height="14" rx="4" onclick="selectMuscle('karin')"/>
+            <rect class="muscle-part" data-part="alt_karin" data-muscle="karin" x="74" y="134" width="14" height="15" rx="4" onclick="selectMuscle('karin')"/>
+            <rect class="muscle-part" data-part="alt_karin" data-muscle="karin" x="92" y="134" width="14" height="15" rx="4" onclick="selectMuscle('karin')"/>
+            <path class="muscle-part" data-part="alt_karin" data-muscle="karin" d="M75 152 L88 152 L88 176 Q80 174 74 166 Z" onclick="selectMuscle('karin')"/>
+            <path class="muscle-part" data-part="alt_karin" data-muscle="karin" d="M105 152 L92 152 L92 176 Q100 174 106 166 Z" onclick="selectMuscle('karin')"/>
+            <path class="muscle-part" data-part="oblik" data-muscle="karin" d="M56 96 L71 102 L71 156 L58 152 Q52 124 56 96 Z" onclick="selectMuscle('karin')"/>
+            <path class="muscle-part" data-part="oblik" data-muscle="karin" d="M124 96 L109 102 L109 156 L122 152 Q128 124 124 96 Z" onclick="selectMuscle('karin')"/>
+            <!-- Bacaklar (Ön Bacak / Baldır) -->
+            <path class="muscle-part" data-part="quads" data-muscle="bacak" d="M56 178 Q64 172 86 184 L84 248 Q68 254 58 242 Q50 212 56 178 Z" onclick="selectMuscle('bacak')"/>
+            <path class="muscle-part" data-part="quads" data-muscle="bacak" d="M124 178 Q116 172 94 184 L96 248 Q112 254 122 242 Q130 212 124 178 Z" onclick="selectMuscle('bacak')"/>
+            <path class="muscle-part" data-part="baldir" data-muscle="bacak" d="M60 256 Q72 252 82 260 L78 318 Q68 322 62 314 Q56 286 60 256 Z" onclick="selectMuscle('bacak')"/>
+            <path class="muscle-part" data-part="baldir" data-muscle="bacak" d="M120 256 Q108 252 98 260 L102 318 Q112 322 118 314 Q124 286 120 256 Z" onclick="selectMuscle('bacak')"/>
           </svg>
         </div>
         <!-- ARKA ANATOMİ -->
@@ -400,23 +426,35 @@
           <svg viewBox="0 0 180 340" width="142" style="filter: drop-shadow(0 6px 14px rgba(0,0,0,0.5));">
             <ellipse cx="90" cy="28" rx="16" ry="20" fill="#2d3b55" stroke="#475569" stroke-width="1.2"/>
             <path d="M81 46 L99 46 L102 60 L78 60 Z" fill="#253147" stroke="#475569" stroke-width="1"/>
-            <path class="muscle-part" data-muscle="sirt" d="M78 52 L102 52 L120 64 L90 88 L60 64 Z" onclick="selectMuscle('sirt')"/>
-            <path class="muscle-part" data-muscle="omuz" d="M58 60 C42 62 34 74 36 92 C45 92 52 82 58 72 Z" onclick="selectMuscle('omuz')"/>
-            <path class="muscle-part" data-muscle="omuz" d="M122 60 C138 62 146 74 144 92 C135 92 128 82 122 72 Z" onclick="selectMuscle('omuz')"/>
-            <path class="muscle-part" data-muscle="sirt" d="M55 72 L88 90 L88 150 L62 146 Q50 112 55 72 Z" onclick="selectMuscle('sirt')"/>
-            <path class="muscle-part" data-muscle="sirt" d="M125 72 L92 90 L92 150 L118 146 Q130 112 125 72 Z" onclick="selectMuscle('sirt')"/>
-            <path class="muscle-part" data-muscle="kol" d="M36 93 Q28 112 31 132 L42 132 Q48 112 49 93 Z" onclick="selectMuscle('kol')"/>
-            <path class="muscle-part" data-muscle="kol" d="M31 134 Q24 156 26 176 L34 176 Q41 156 42 134 Z" onclick="selectMuscle('kol')"/>
-            <path class="muscle-part" data-muscle="kol" d="M144 93 Q152 112 149 132 L138 132 Q132 112 131 93 Z" onclick="selectMuscle('kol')"/>
-            <path class="muscle-part" data-muscle="kol" d="M149 134 Q156 156 154 176 L146 176 Q139 156 138 134 Z" onclick="selectMuscle('kol')"/>
-            <path class="muscle-part" data-muscle="bacak" d="M56 154 L89 156 L89 186 Q68 192 56 178 Z" onclick="selectMuscle('bacak')"/>
-            <path class="muscle-part" data-muscle="bacak" d="M124 154 L91 156 L91 186 Q112 192 124 178 Z" onclick="selectMuscle('bacak')"/>
-            <path class="muscle-part" data-muscle="bacak" d="M56 184 Q70 192 86 188 L84 248 Q68 254 58 242 Q50 214 56 184 Z" onclick="selectMuscle('bacak')"/>
-            <path class="muscle-part" data-muscle="bacak" d="M124 184 Q110 192 94 188 L96 248 Q112 254 122 242 Q130 214 124 184 Z" onclick="selectMuscle('bacak')"/>
-            <path class="muscle-part" data-muscle="bacak" d="M60 256 Q72 250 82 260 L78 318 Q68 322 62 314 Q55 286 60 256 Z" onclick="selectMuscle('bacak')"/>
-            <path class="muscle-part" data-muscle="bacak" d="M120 256 Q108 250 98 260 L102 318 Q112 322 118 314 Q125 286 120 256 Z" onclick="selectMuscle('bacak')"/>
+            <!-- Trapez -->
+            <path class="muscle-part" data-part="trapez" data-muscle="sirt" d="M78 52 L102 52 L120 64 L90 88 L60 64 Z" onclick="selectMuscle('sirt')"/>
+            <!-- Arka Omuz -->
+            <path class="muscle-part" data-part="omuz_arka" data-muscle="omuz" d="M58 60 C42 62 34 74 36 92 C45 92 52 82 58 72 Z" onclick="selectMuscle('omuz')"/>
+            <path class="muscle-part" data-part="omuz_arka" data-muscle="omuz" d="M122 60 C138 62 146 74 144 92 C135 92 128 82 122 72 Z" onclick="selectMuscle('omuz')"/>
+            <!-- Orta Sırt & Kanatlar (Latissimus) & Bel -->
+            <path class="muscle-part" data-part="orta_sirt" data-muscle="sirt" d="M72 78 L90 88 L108 78 L104 118 L76 118 Z" onclick="selectMuscle('sirt')"/>
+            <path class="muscle-part" data-part="kanat" data-muscle="sirt" d="M55 72 L72 78 L76 126 L62 132 Q50 106 55 72 Z" onclick="selectMuscle('sirt')"/>
+            <path class="muscle-part" data-part="kanat" data-muscle="sirt" d="M125 72 L108 78 L104 126 L118 132 Q130 106 125 72 Z" onclick="selectMuscle('sirt')"/>
+            <path class="muscle-part" data-part="bel" data-muscle="sirt" d="M76 118 L104 118 L108 150 L72 150 Z" onclick="selectMuscle('sirt')"/>
+            <!-- Arka Kol (Triceps) & Önkol -->
+            <path class="muscle-part" data-part="triceps" data-muscle="kol" d="M36 93 Q28 112 31 132 L42 132 Q48 112 49 93 Z" onclick="selectMuscle('kol')"/>
+            <path class="muscle-part" data-part="onkol" data-muscle="kol" d="M31 134 Q24 156 26 176 L34 176 Q41 156 42 134 Z" onclick="selectMuscle('kol')"/>
+            <path class="muscle-part" data-part="triceps" data-muscle="kol" d="M144 93 Q152 112 149 132 L138 132 Q132 112 131 93 Z" onclick="selectMuscle('kol')"/>
+            <path class="muscle-part" data-part="onkol" data-muscle="kol" d="M149 134 Q156 156 154 176 L146 176 Q139 156 138 134 Z" onclick="selectMuscle('kol')"/>
+            <!-- Kalça, Arka Bacak (Hamstring) & Baldır -->
+            <path class="muscle-part" data-part="kalca" data-muscle="bacak" d="M56 154 L89 156 L89 186 Q68 192 56 178 Z" onclick="selectMuscle('bacak')"/>
+            <path class="muscle-part" data-part="kalca" data-muscle="bacak" d="M124 154 L91 156 L91 186 Q112 192 124 178 Z" onclick="selectMuscle('bacak')"/>
+            <path class="muscle-part" data-part="hamstring" data-muscle="bacak" d="M56 184 Q70 192 86 188 L84 248 Q68 254 58 242 Q50 214 56 184 Z" onclick="selectMuscle('bacak')"/>
+            <path class="muscle-part" data-part="hamstring" data-muscle="bacak" d="M124 184 Q110 192 94 188 L96 248 Q112 254 122 242 Q130 214 124 184 Z" onclick="selectMuscle('bacak')"/>
+            <path class="muscle-part" data-part="baldir" data-muscle="bacak" d="M60 256 Q72 250 82 260 L78 318 Q68 322 62 314 Q55 286 60 256 Z" onclick="selectMuscle('bacak')"/>
+            <path class="muscle-part" data-part="baldir" data-muscle="bacak" d="M120 256 Q108 250 98 260 L102 318 Q112 322 118 314 Q125 286 120 256 Z" onclick="selectMuscle('bacak')"/>
           </svg>
         </div>
+      </div>
+      <div class="heat-legend">
+        <span><i style="background:#dc2626;"></i>Ana Hedef</span>
+        <span><i style="background:#f97316;"></i>İkincil</span>
+        <span><i style="background:#fca5a5;"></i>Yardımcı</span>
       </div>
       <div class="muscle-chips">
         <button type="button" class="chip" data-chip="gogus" onclick="selectMuscle('gogus')">Göğüs</button>
@@ -552,6 +590,67 @@
       { name: 'Romanian Deadlift', sets: 3, reps: 10, weight: 60 }
     ]
   };
+
+  // Her hareketin vücut bölgelerine etki seviyesi (3 = Ana Hedef, 2 = İkincil, 1 = Yardımcı)
+  const EXERCISE_HEAT = {
+    'Bench Press': { alt_gogus: 3, ust_gogus: 2, triceps: 2, omuz_on: 1 },
+    'Incline Dumbbell Press': { ust_gogus: 3, omuz_on: 2, triceps: 2, alt_gogus: 1 },
+    'Cable Fly': { alt_gogus: 3, ust_gogus: 2, omuz_on: 1 },
+    'Lat Pulldown': { kanat: 3, orta_sirt: 2, biceps: 2, onkol: 1, omuz_arka: 1 },
+    'Barbell Row': { orta_sirt: 3, kanat: 2, trapez: 2, bel: 2, biceps: 1, onkol: 1 },
+    'Seated Cable Row': { orta_sirt: 3, kanat: 2, trapez: 1, biceps: 2, onkol: 1 },
+    'Overhead Press': { omuz_on: 3, triceps: 2, trapez: 1, ust_gogus: 1 },
+    'Lateral Raise': { omuz_on: 3, omuz_arka: 2, trapez: 1 },
+    'Face Pull': { omuz_arka: 3, trapez: 2, orta_sirt: 1 },
+    'Barbell Curl': { biceps: 3, onkol: 2 },
+    'Hammer Curl': { biceps: 3, onkol: 2 },
+    'Triceps Pushdown': { triceps: 3, onkol: 1 },
+    'Plank (sn)': { ust_karin: 3, alt_karin: 3, oblik: 2, bel: 1 },
+    'Hanging Leg Raise': { alt_karin: 3, ust_karin: 2, oblik: 2, onkol: 1 },
+    'Cable Crunch': { ust_karin: 3, alt_karin: 2, oblik: 1 },
+    'Squat': { quads: 3, kalca: 2, hamstring: 2, bel: 1, baldir: 1 },
+    'Leg Press': { quads: 3, kalca: 2, hamstring: 1, baldir: 1 },
+    'Romanian Deadlift': { hamstring: 3, kalca: 3, bel: 2, trapez: 1, onkol: 1 }
+  };
+
+  let previewExercise = null;
+
+  function previewHeat(name) {
+    previewExercise = name;
+    renderMuscleMap();
+    const banner = document.getElementById('activeExBanner');
+    banner.style.display = 'flex';
+    document.getElementById('activeExName').textContent = '🎯 ' + name + ' etki alanı';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function clearPreviewExercise() {
+    previewExercise = null;
+    document.getElementById('activeExBanner').style.display = 'none';
+    renderMuscleMap();
+  }
+
+  function renderMuscleMap() {
+    const els = document.querySelectorAll('.muscle-part');
+    els.forEach(el => {
+      el.classList.remove('heat-1', 'heat-2', 'heat-3');
+    });
+
+    if (previewExercise && EXERCISE_HEAT[previewExercise]) {
+      const map = EXERCISE_HEAT[previewExercise];
+      els.forEach(el => {
+        const lvl = map[el.dataset.part];
+        if (lvl) el.classList.add('heat-' + lvl);
+      });
+      return;
+    }
+
+    // Seçili kas grubuna göre genel görünüm (koyu kırmızı)
+    const m = RECOMMENDED[state.selectedMuscle] ? state.selectedMuscle : 'gogus';
+    els.forEach(el => {
+      if (el.dataset.muscle === m) el.classList.add('heat-3');
+    });
+  }
 
   function getTodayKey() {
     const d = new Date();
@@ -803,11 +902,23 @@
   }
 
   function deleteFood(id) { state.foods = state.foods.filter(f => f.id !== id); saveState(); }
-  function selectMuscle(muscle) { state.selectedMuscle = muscle; saveState(); }
-  function addRecommended(name, sets, reps, weight) {
-    state.exercises.push({ id: Date.now() + Math.floor(Math.random() * 1000), name, sets, reps, weight, prevWeight: null, done: false });
+
+  function selectMuscle(muscle) {
+    previewExercise = null;
+    document.getElementById('activeExBanner').style.display = 'none';
+    state.selectedMuscle = muscle;
     saveState();
   }
+
+  function addRecommended(name, sets, reps, weight) {
+    state.exercises.push({ id: Date.now() + Math.floor(Math.random() * 1000), name, sets, reps, weight, prevWeight: null, done: false });
+    previewExercise = name;
+    saveState();
+    const banner = document.getElementById('activeExBanner');
+    banner.style.display = 'flex';
+    document.getElementById('activeExName').textContent = '🎯 ' + name + ' etki alanı';
+  }
+
   function bumpWeight(id, delta) {
     const ex = state.exercises.find(e => e.id === id);
     if (!ex) return;
@@ -816,7 +927,18 @@
     if (delta > 0) state.hasPR = true;
     saveState();
   }
-  function toggleExercise(id) { const ex = state.exercises.find(e => e.id === id); if (ex) ex.done = !ex.done; saveState(); }
+
+  function toggleExercise(id) {
+    const ex = state.exercises.find(e => e.id === id);
+    if (!ex) return;
+    ex.done = !ex.done;
+    previewExercise = ex.name;
+    saveState();
+    const banner = document.getElementById('activeExBanner');
+    banner.style.display = 'flex';
+    document.getElementById('activeExName').textContent = '🎯 ' + ex.name + ' etki alanı';
+  }
+
   function deleteExercise(id) { state.exercises = state.exercises.filter(e => e.id !== id); saveState(); }
 
   function resetDay() {
@@ -864,14 +986,19 @@
       const pct = Math.min(100, (totalCal / (state.goalCal || 1)) * 100);
       document.getElementById('calRing').style.background = 'conic-gradient(' + (totalCal > state.goalCal ? '#ef4444' : '#38bdf8') + ' ' + ((pct / 100) * 360) + 'deg, #1e293b ' + ((pct / 100) * 360) + 'deg)';
       const wPct = Math.min(100, Math.round(((state.water || 0) / 10) * 100));
-      document.getElementById('waterCount').textContent = state.water || 0;
+     document.getElementById('waterCount').textContent = state.water || 0;
       document.getElementById('waterPct').textContent = wPct + '%';
       document.getElementById('waterBar').style.width = wPct + '%';
-      renderHistory(); renderBadges(streak);
+
+      renderHistory();
+      renderBadges(streak);
+      renderMuscleMap();
+
       const hasKey = Boolean(localStorage.getItem('geminiApiKey'));
       const statusEl = document.getElementById('apiKeyStatus');
       statusEl.textContent = hasKey ? '✅ Bağlı' : '⚠️ Girilmedi';
       statusEl.style.color = hasKey ? '#10b981' : '#f59e0b';
+
       if (state.profile) {
         document.getElementById('pHeight').value = state.profile.height || '';
         document.getElementById('pWeight').value = state.profile.weight || '';
@@ -880,15 +1007,22 @@
         document.getElementById('pActivity').value = state.profile.activity || '1.55';
         document.getElementById('pGoal').value = state.profile.goal || 'maintain';
       }
+
       document.getElementById('foodList').innerHTML = state.foods.length === 0
         ? '<p style="color:var(--muted); font-size:0.86rem;">Henüz yemek eklenmedi.</p>'
-        : state.foods.map(f => '<div class="list-item"><div class="list-info"><strong>' + f.name + '</strong><span>' + f.meal + ' • ' + f.cal + ' kcal (P:' + f.pro + 'g K:' + f.carb + 'g Y:' + f.fat + 'g)</span></div><button type="button" class="btn-sm btn-danger" onclick="deleteFood(' + f.id + ')">Sil</button></div>').join('');
+        : state.foods.map(f =>
+            '<div class="list-item"><div class="list-info"><strong>' + f.name + '</strong><span>' + f.meal + ' • ' + f.cal + ' kcal (P:' + f.pro + 'g K:' + f.carb + 'g Y:' + f.fat + 'g)</span></div><button type="button" class="btn-sm btn-danger" onclick="deleteFood(' + f.id + ')">Sil</button></div>'
+          ).join('');
+
       const m = RECOMMENDED[state.selectedMuscle] ? state.selectedMuscle : 'gogus';
-      document.querySelectorAll('.muscle-part').forEach(el => el.classList.toggle('active', el.dataset.muscle === m));
       document.querySelectorAll('.chip').forEach(el => el.classList.toggle('active', el.dataset.chip === m));
+
       const names = { gogus: 'Göğüs', sirt: 'Sırt', omuz: 'Omuz', kol: 'Kol', karin: 'Karın', bacak: 'Bacak' };
       document.getElementById('recTitle').textContent = 'Önerilen ' + names[m] + ' Hareketleri';
-      document.getElementById('recommendedList').innerHTML = RECOMMENDED[m].map(r => '<div class="list-item"><div class="list-info"><strong>' + r.name + '</strong><span>' + r.sets + ' Set × ' + r.reps + ' Tekrar • ' + r.weight + ' kg</span></div><button type="button" class="btn-sm" onclick="addRecommended(\'' + r.name + '\', ' + r.sets + ', ' + r.reps + ', ' + r.weight + ')">+ Ekle</button></div>').join('');
+      document.getElementById('recommendedList').innerHTML = RECOMMENDED[m].map(r =>
+        '<div class="list-item"><div class="list-info" onclick="previewHeat(\'' + r.name + '\')" style="cursor:pointer; flex:1;"><strong>' + r.name + '</strong><span>' + r.sets + ' Set × ' + r.reps + ' Tekrar • ' + r.weight + ' kg • 🔥 Etkiyi gör</span></div><button type="button" class="btn-sm" onclick="addRecommended(\'' + r.name + '\', ' + r.sets + ', ' + r.reps + ', ' + r.weight + ')">+ Ekle</button></div>'
+      ).join('');
+
       document.getElementById('workoutList').innerHTML = state.exercises.length === 0
         ? '<p style="color:var(--muted); font-size:0.86rem;">Yukarıdan bir kas bölgesine dokunup hareket ekleyebilirsin.</p>'
         : state.exercises.map(e => {
@@ -899,7 +1033,9 @@
             }
             return '<div class="list-item"><div class="list-info" onclick="toggleExercise(' + e.id + ')" style="cursor:pointer; flex:1;"><strong class="' + (e.done ? 'done-text' : '') + '">' + (e.done ? '✅ ' : '⬜ ') + e.name + '</strong><span>' + e.sets + ' Set × ' + e.reps + ' Tekrar • ' + e.weight + ' kg</span>' + prHtml + '</div><div class="ex-actions"><button type="button" class="btn-sm btn-green" onclick="bumpWeight(' + e.id + ', 2.5)">+2.5</button><button type="button" class="btn-sm btn-danger" onclick="deleteExercise(' + e.id + ')">Sil</button></div></div>';
           }).join('');
-    } catch (err) { console.error('Render hatası:', err); }
+    } catch (err) {
+      console.error('Render hatası:', err);
+    }
   }
 
   render();
