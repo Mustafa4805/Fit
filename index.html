@@ -185,8 +185,8 @@
     .muscle-grid { display: flex; justify-content: space-around; align-items: center; gap: 8px; margin: 6px 0 12px; }
     .body-box { text-align: center; flex: 1; background: rgba(5,7,14,0.45); padding: 10px 4px; border-radius: 16px; border: 1px solid var(--border); }
     .body-box span { display: block; font-size: 0.72rem; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
-    .muscle-part { fill: #253147; stroke: #40506b; stroke-width: 1.5; cursor: pointer; transition: fill 0.18s ease, filter 0.18s ease; }
-    .muscle-part.active { fill: #ef4444; stroke: #fca5a5; filter: drop-shadow(0 0 8px rgba(239,68,68,0.7)); }
+    .muscle-part { fill: #253147; stroke: #40506b; stroke-width: 1.3; cursor: pointer; transition: fill 0.18s ease, filter 0.18s ease; }
+    .muscle-part.active { fill: #ef4444; stroke: #fca5a5; filter: drop-shadow(0 0 8px rgba(239,68,68,0.75)); }
     .muscle-chips { display: flex; flex-wrap: wrap; gap: 6px; }
     .chip {
       width: auto; padding: 6px 13px; font-size: 0.77rem; border-radius: 999px;
@@ -364,31 +364,57 @@
     <div class="card">
       <h2>Kas Haritası <span style="font-size:0.74rem; color:var(--muted);">Bölgeye dokun</span></h2>
       <div class="muscle-grid">
+        <!-- ÖN ANATOMİ -->
         <div class="body-box">
           <span>ÖN VÜCUT</span>
-          <svg viewBox="0 0 120 215" width="110">
-            <circle cx="60" cy="22" r="14" fill="#2d3b55" />
-            <ellipse class="muscle-part" data-muscle="omuz" cx="30" cy="52" rx="12" ry="10" onclick="selectMuscle('omuz')" />
-            <ellipse class="muscle-part" data-muscle="omuz" cx="90" cy="52" rx="12" ry="10" onclick="selectMuscle('omuz')" />
-            <rect class="muscle-part" data-muscle="gogus" x="38" y="46" width="44" height="28" rx="8" onclick="selectMuscle('gogus')" />
-            <rect class="muscle-part" data-muscle="kol" x="14" y="64" width="14" height="42" rx="6" onclick="selectMuscle('kol')" />
-            <rect class="muscle-part" data-muscle="kol" x="92" y="64" width="14" height="42" rx="6" onclick="selectMuscle('kol')" />
-            <rect class="muscle-part" data-muscle="karin" x="42" y="78" width="36" height="42" rx="7" onclick="selectMuscle('karin')" />
-            <rect class="muscle-part" data-muscle="bacak" x="36" y="126" width="20" height="72" rx="8" onclick="selectMuscle('bacak')" />
-            <rect class="muscle-part" data-muscle="bacak" x="64" y="126" width="20" height="72" rx="8" onclick="selectMuscle('bacak')" />
+          <svg viewBox="0 0 180 340" width="142" style="filter: drop-shadow(0 6px 14px rgba(0,0,0,0.5));">
+            <ellipse cx="90" cy="28" rx="16" ry="20" fill="#2d3b55" stroke="#475569" stroke-width="1.2"/>
+            <path d="M81 46 L99 46 L102 60 L78 60 Z" fill="#253147" stroke="#475569" stroke-width="1"/>
+            <path class="muscle-part" data-muscle="omuz" d="M58 60 C42 62 34 74 36 92 C45 92 52 82 58 72 Z" onclick="selectMuscle('omuz')"/>
+            <path class="muscle-part" data-muscle="omuz" d="M122 60 C138 62 146 74 144 92 C135 92 128 82 122 72 Z" onclick="selectMuscle('omuz')"/>
+            <path class="muscle-part" data-muscle="gogus" d="M59 62 Q75 58 89 68 L89 96 Q70 100 54 90 Q52 74 59 62 Z" onclick="selectMuscle('gogus')"/>
+            <path class="muscle-part" data-muscle="gogus" d="M121 62 Q105 58 91 68 L91 96 Q110 100 126 90 Q128 74 121 62 Z" onclick="selectMuscle('gogus')"/>
+            <path class="muscle-part" data-muscle="kol" d="M36 93 Q28 112 31 132 L42 132 Q48 112 49 93 Z" onclick="selectMuscle('kol')"/>
+            <path class="muscle-part" data-muscle="kol" d="M31 134 Q24 156 26 176 L34 176 Q41 156 42 134 Z" onclick="selectMuscle('kol')"/>
+            <path class="muscle-part" data-muscle="kol" d="M144 93 Q152 112 149 132 L138 132 Q132 112 131 93 Z" onclick="selectMuscle('kol')"/>
+            <path class="muscle-part" data-muscle="kol" d="M149 134 Q156 156 154 176 L146 176 Q139 156 138 134 Z" onclick="selectMuscle('kol')"/>
+            <rect class="muscle-part" data-muscle="karin" x="74" y="100" width="14" height="14" rx="4" onclick="selectMuscle('karin')"/>
+            <rect class="muscle-part" data-muscle="karin" x="92" y="100" width="14" height="14" rx="4" onclick="selectMuscle('karin')"/>
+            <rect class="muscle-part" data-muscle="karin" x="74" y="117" width="14" height="14" rx="4" onclick="selectMuscle('karin')"/>
+            <rect class="muscle-part" data-muscle="karin" x="92" y="117" width="14" height="14" rx="4" onclick="selectMuscle('karin')"/>
+            <rect class="muscle-part" data-muscle="karin" x="74" y="134" width="14" height="15" rx="4" onclick="selectMuscle('karin')"/>
+            <rect class="muscle-part" data-muscle="karin" x="92" y="134" width="14" height="15" rx="4" onclick="selectMuscle('karin')"/>
+            <path class="muscle-part" data-muscle="karin" d="M75 152 L88 152 L88 176 Q80 174 74 166 Z" onclick="selectMuscle('karin')"/>
+            <path class="muscle-part" data-muscle="karin" d="M105 152 L92 152 L92 176 Q100 174 106 166 Z" onclick="selectMuscle('karin')"/>
+            <path class="muscle-part" data-muscle="karin" d="M56 96 L71 102 L71 156 L58 152 Q52 124 56 96 Z" onclick="selectMuscle('karin')"/>
+            <path class="muscle-part" data-muscle="karin" d="M124 96 L109 102 L109 156 L122 152 Q128 124 124 96 Z" onclick="selectMuscle('karin')"/>
+            <path class="muscle-part" data-muscle="bacak" d="M56 178 Q64 172 86 184 L84 248 Q68 254 58 242 Q50 212 56 178 Z" onclick="selectMuscle('bacak')"/>
+            <path class="muscle-part" data-muscle="bacak" d="M124 178 Q116 172 94 184 L96 248 Q112 254 122 242 Q130 212 124 178 Z" onclick="selectMuscle('bacak')"/>
+            <path class="muscle-part" data-muscle="bacak" d="M60 256 Q72 252 82 260 L78 318 Q68 322 62 314 Q56 286 60 256 Z" onclick="selectMuscle('bacak')"/>
+            <path class="muscle-part" data-muscle="bacak" d="M120 256 Q108 252 98 260 L102 318 Q112 322 118 314 Q124 286 120 256 Z" onclick="selectMuscle('bacak')"/>
           </svg>
         </div>
+        <!-- ARKA ANATOMİ -->
         <div class="body-box">
           <span>ARKA VÜCUT</span>
-          <svg viewBox="0 0 120 215" width="110">
-            <circle cx="60" cy="22" r="14" fill="#2d3b55" />
-            <ellipse class="muscle-part" data-muscle="omuz" cx="30" cy="52" rx="12" ry="10" onclick="selectMuscle('omuz')" />
-            <ellipse class="muscle-part" data-muscle="omuz" cx="90" cy="52" rx="12" ry="10" onclick="selectMuscle('omuz')" />
-            <rect class="muscle-part" data-muscle="sirt" x="36" y="46" width="48" height="58" rx="10" onclick="selectMuscle('sirt')" />
-            <rect class="muscle-part" data-muscle="kol" x="14" y="64" width="14" height="42" rx="6" onclick="selectMuscle('kol')" />
-            <rect class="muscle-part" data-muscle="kol" x="92" y="64" width="14" height="42" rx="6" onclick="selectMuscle('kol')" />
-            <rect class="muscle-part" data-muscle="bacak" x="36" y="110" width="20" height="88" rx="8" onclick="selectMuscle('bacak')" />
-            <rect class="muscle-part" data-muscle="bacak" x="64" y="110" width="20" height="88" rx="8" onclick="selectMuscle('bacak')" />
+          <svg viewBox="0 0 180 340" width="142" style="filter: drop-shadow(0 6px 14px rgba(0,0,0,0.5));">
+            <ellipse cx="90" cy="28" rx="16" ry="20" fill="#2d3b55" stroke="#475569" stroke-width="1.2"/>
+            <path d="M81 46 L99 46 L102 60 L78 60 Z" fill="#253147" stroke="#475569" stroke-width="1"/>
+            <path class="muscle-part" data-muscle="sirt" d="M78 52 L102 52 L120 64 L90 88 L60 64 Z" onclick="selectMuscle('sirt')"/>
+            <path class="muscle-part" data-muscle="omuz" d="M58 60 C42 62 34 74 36 92 C45 92 52 82 58 72 Z" onclick="selectMuscle('omuz')"/>
+            <path class="muscle-part" data-muscle="omuz" d="M122 60 C138 62 146 74 144 92 C135 92 128 82 122 72 Z" onclick="selectMuscle('omuz')"/>
+            <path class="muscle-part" data-muscle="sirt" d="M55 72 L88 90 L88 150 L62 146 Q50 112 55 72 Z" onclick="selectMuscle('sirt')"/>
+            <path class="muscle-part" data-muscle="sirt" d="M125 72 L92 90 L92 150 L118 146 Q130 112 125 72 Z" onclick="selectMuscle('sirt')"/>
+            <path class="muscle-part" data-muscle="kol" d="M36 93 Q28 112 31 132 L42 132 Q48 112 49 93 Z" onclick="selectMuscle('kol')"/>
+            <path class="muscle-part" data-muscle="kol" d="M31 134 Q24 156 26 176 L34 176 Q41 156 42 134 Z" onclick="selectMuscle('kol')"/>
+            <path class="muscle-part" data-muscle="kol" d="M144 93 Q152 112 149 132 L138 132 Q132 112 131 93 Z" onclick="selectMuscle('kol')"/>
+            <path class="muscle-part" data-muscle="kol" d="M149 134 Q156 156 154 176 L146 176 Q139 156 138 134 Z" onclick="selectMuscle('kol')"/>
+            <path class="muscle-part" data-muscle="bacak" d="M56 154 L89 156 L89 186 Q68 192 56 178 Z" onclick="selectMuscle('bacak')"/>
+            <path class="muscle-part" data-muscle="bacak" d="M124 154 L91 156 L91 186 Q112 192 124 178 Z" onclick="selectMuscle('bacak')"/>
+            <path class="muscle-part" data-muscle="bacak" d="M56 184 Q70 192 86 188 L84 248 Q68 254 58 242 Q50 214 56 184 Z" onclick="selectMuscle('bacak')"/>
+            <path class="muscle-part" data-muscle="bacak" d="M124 184 Q110 192 94 188 L96 248 Q112 254 122 242 Q130 214 124 184 Z" onclick="selectMuscle('bacak')"/>
+            <path class="muscle-part" data-muscle="bacak" d="M60 256 Q72 250 82 260 L78 318 Q68 322 62 314 Q55 286 60 256 Z" onclick="selectMuscle('bacak')"/>
+            <path class="muscle-part" data-muscle="bacak" d="M120 256 Q108 250 98 260 L102 318 Q112 322 118 314 Q125 286 120 256 Z" onclick="selectMuscle('bacak')"/>
           </svg>
         </div>
       </div>
@@ -529,10 +555,7 @@
 
   function getTodayKey() {
     const d = new Date();
-    const y = d.getFullYear();
-    const m = String(d.getMonth() + 1).padStart(2, '0');
-    const day = String(d.getDate()).padStart(2, '0');
-    return y + '-' + m + '-' + day;
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   }
 
   const DEFAULT_STATE = {
@@ -565,7 +588,6 @@
         history: (saved.history && typeof saved.history === 'object') ? saved.history : {},
         profile: { ...DEFAULT_STATE.profile, ...(saved.profile || {}) }
       };
-      // Gün değiştiyse dünü otomatik arşivle
       const today = getTodayKey();
       if (merged.currentDate && merged.currentDate !== today) {
         syncHistoryForDate(merged, merged.currentDate);
@@ -595,30 +617,17 @@
 
   function saveState() {
     syncHistoryForDate(state, getTodayKey());
-    try {
-      localStorage.setItem('pulseFitData', JSON.stringify(state));
-    } catch (e) {}
+    try { localStorage.setItem('pulseFitData', JSON.stringify(state)); } catch (e) {}
     render();
   }
 
   function computeStreak() {
     let streak = 0;
     const d = new Date();
-    const todayKey = getTodayKey();
-    if (!state.history[todayKey]) {
-      d.setDate(d.getDate() - 1);
-    }
+    if (!state.history[getTodayKey()]) d.setDate(d.getDate() - 1);
     while (true) {
-      const y = d.getFullYear();
-      const m = String(d.getMonth() + 1).padStart(2, '0');
-      const day = String(d.getDate()).padStart(2, '0');
-      const key = y + '-' + m + '-' + day;
-      if (state.history[key]) {
-        streak++;
-        d.setDate(d.getDate() - 1);
-      } else {
-        break;
-      }
+      const key = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      if (state.history[key]) { streak++; d.setDate(d.getDate() - 1); } else break;
     }
     return streak;
   }
@@ -639,24 +648,18 @@
       cur.setDate(d.getDate() - i);
       const key = cur.getFullYear() + '-' + String(cur.getMonth() + 1).padStart(2, '0') + '-' + String(cur.getDate()).padStart(2, '0');
       const rec = state.history[key] || { cal: 0, pro: 0 };
-      const label = historyRange === 7
-        ? cur.toLocaleDateString('tr-TR', { weekday: 'short' }).slice(0, 2)
-        : cur.getDate();
+      const label = historyRange === 7 ? cur.toLocaleDateString('tr-TR', { weekday: 'short' }).slice(0, 2) : cur.getDate();
       items.push({ key, cal: rec.cal || 0, pro: rec.pro || 0, label });
     }
-
     const maxCal = Math.max(state.goalCal || 2200, ...items.map(x => x.cal), 500);
     chart.innerHTML = items.map(it => {
       const hPct = Math.round((it.cal / maxCal) * 100);
       const over = it.cal > state.goalCal;
       return '<div class="h-col"><div class="h-bar ' + (over ? 'over' : '') + '" style="height:' + (it.cal > 0 ? Math.max(8, hPct) : 3) + '%; opacity:' + (it.cal > 0 ? 1 : 0.25) + ';"></div><span class="h-lbl">' + it.label + '</span></div>';
     }).join('');
-
     const active = items.filter(x => x.cal > 0);
-    const avgCal = active.length ? Math.round(active.reduce((s, x) => s + x.cal, 0) / active.length) : 0;
-    const avgPro = active.length ? Math.round(active.reduce((s, x) => s + x.pro, 0) / active.length) : 0;
-    document.getElementById('histAvgCal').textContent = avgCal;
-    document.getElementById('histAvgPro').textContent = avgPro + 'g';
+    document.getElementById('histAvgCal').textContent = active.length ? Math.round(active.reduce((s, x) => s + x.cal, 0) / active.length) : 0;
+    document.getElementById('histAvgPro').textContent = (active.length ? Math.round(active.reduce((s, x) => s + x.pro, 0) / active.length) : 0) + 'g';
     document.getElementById('histActiveDays').textContent = active.length + '/' + historyRange;
   }
 
@@ -664,7 +667,6 @@
     const totalDoneEx = state.exercises.filter(e => e.done).length;
     const hasWaterGoal = (state.water || 0) >= 10 || Object.values(state.history).some(h => (h.water || 0) >= 10);
     const hasWorkout = totalDoneEx > 0 || Object.values(state.history).some(h => (h.doneEx || 0) > 0);
-
     const list = [
       { icon: '🔥', title: '3 Gün Seri', desc: 'Başlangıç', ok: streak >= 3 },
       { icon: '⚡', title: '7 Gün Seri', desc: 'İstikrarlı', ok: streak >= 7 },
@@ -673,9 +675,7 @@
       { icon: '💪', title: 'İlk İdman', desc: 'Tamamlandı', ok: hasWorkout },
       { icon: '📈', title: 'Ağırlık Artışı', desc: 'Yeni Rekor', ok: Boolean(state.hasPR) }
     ];
-
-    const unlocked = list.filter(b => b.ok).length;
-    document.getElementById('badgeCount').textContent = unlocked + ' / ' + list.length;
+    document.getElementById('badgeCount').textContent = list.filter(b => b.ok).length + ' / ' + list.length;
     document.getElementById('badgesGrid').innerHTML = list.map(b =>
       '<div class="ach-badge ' + (b.ok ? 'unlocked' : '') + '"><span class="icon">' + b.icon + '</span><span class="title">' + b.title + '</span><span class="desc">' + b.desc + '</span></div>'
     ).join('');
@@ -697,10 +697,7 @@
     const g = document.getElementById('pGender').value;
     const act = Number(document.getElementById('pActivity').value);
     const goal = document.getElementById('pGoal').value;
-    if (!h || !w || !a) {
-      alert('Lütfen boy, kilo ve yaş bilgilerini gir.');
-      return;
-    }
+    if (!h || !w || !a) return alert('Lütfen boy, kilo ve yaş bilgilerini gir.');
     const bmr = g === 'male' ? (10 * w + 6.25 * h - 5 * a + 5) : (10 * w + 6.25 * h - 5 * a - 161);
     let tdee = Math.round(bmr * act);
     let label = 'Form Koruma';
@@ -709,11 +706,7 @@
     const pro = Math.round(w * 2);
     const fat = Math.round((tdee * 0.25) / 9);
     const carb = Math.max(50, Math.round((tdee - pro * 4 - fat * 9) / 4));
-    state.goalCal = tdee;
-    state.goalPro = pro;
-    state.goalCarb = carb;
-    state.goalFat = fat;
-    state.goalLabel = label;
+    state.goalCal = tdee; state.goalPro = pro; state.goalCarb = carb; state.goalFat = fat; state.goalLabel = label;
     state.profile = { height: h, weight: w, age: a, gender: g, activity: String(act), goal };
     saveState();
     alert('Hedeflerin güncellendi!\nKalori: ' + tdee + ' kcal\nProtein: ' + pro + 'g | Karb: ' + carb + 'g | Yağ: ' + fat + 'g');
@@ -721,19 +714,12 @@
 
   function exportBackup() {
     try {
-      const dataStr = JSON.stringify(state, null, 2);
-      const blob = new Blob([dataStr], { type: 'application/json' });
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.href = url;
-      a.download = 'pulsefit-yedek-' + getTodayKey() + '.json';
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-    } catch (e) {
-      alert('Yedek alınırken hata oluştu: ' + e.message);
-    }
+      a.href = url; a.download = 'pulsefit-yedek-' + getTodayKey() + '.json';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+    } catch (e) { alert('Yedek alınırken hata oluştu: ' + e.message); }
   }
 
   function importBackup(event) {
@@ -745,17 +731,13 @@
         const parsed = JSON.parse(e.target.result);
         if (!parsed || typeof parsed !== 'object') throw new Error('Geçersiz dosya');
         state = {
-          ...JSON.parse(JSON.stringify(DEFAULT_STATE)),
-          ...parsed,
+          ...JSON.parse(JSON.stringify(DEFAULT_STATE)), ...parsed,
           foods: Array.isArray(parsed.foods) ? parsed.foods : [],
           exercises: Array.isArray(parsed.exercises) ? parsed.exercises : [],
           history: (parsed.history && typeof parsed.history === 'object') ? parsed.history : {}
         };
-        saveState();
-        alert('✅ Yedek başarıyla yüklendi!');
-      } catch (err) {
-        alert('❌ Yedek okunamadı: ' + err.message);
-      }
+        saveState(); alert('✅ Yedek başarıyla yüklendi!');
+      } catch (err) { alert('❌ Yedek okunamadı: ' + err.message); }
     };
     reader.readAsText(file);
   }
@@ -763,46 +745,33 @@
   function setApiKey() {
     const current = localStorage.getItem('geminiApiKey') || '';
     const key = prompt("Google AI Studio'dan aldığın Gemini API anahtarını yapıştır:", current);
-    if (key !== null) {
-      localStorage.setItem('geminiApiKey', key.trim());
-      render();
-    }
+    if (key !== null) { localStorage.setItem('geminiApiKey', key.trim()); render(); }
   }
 
   function handleImageSelect(event) {
     const file = event.target.files && event.target.files[0];
     if (!file) return;
     const apiKey = localStorage.getItem('geminiApiKey');
-    if (!apiKey) {
-      alert('Önce "Profil" sekmesinden Gemini API anahtarını kaydetmelisin.');
-      return;
-    }
+    if (!apiKey) return alert('Önce "Profil" sekmesinden Gemini API anahtarını kaydetmelisin.');
     const img = document.getElementById('previewImg');
     const status = document.getElementById('aiStatus');
     const reader = new FileReader();
     reader.onload = async function(e) {
-      img.src = e.target.result;
-      img.style.display = 'block';
+      img.src = e.target.result; img.style.display = 'block';
       status.textContent = '🤖 Yapay zeka yemeği analiz ediyor...';
       try {
         const base64Data = e.target.result.split(',')[1];
         const mimeType = file.type || 'image/jpeg';
         const response = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=' + apiKey, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{
-              parts: [
-                { text: 'Bu fotoğraftaki yemeği ve tahmini porsiyonunu analiz et. Sadece şu JSON formatında cevap ver, başka hiçbir metin ekleme: {"name":"Yemek adı (Türkçe)","cal":500,"pro":30,"carb":45,"fat":18}' },
-                { inline_data: { mime_type: mimeType, data: base64Data } }
-              ]
-            }]
-          })
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ contents: [{ parts: [
+            { text: 'Bu fotoğraftaki yemeği ve tahmini porsiyonunu analiz et. Sadece şu JSON formatında cevap ver, başka hiçbir metin ekleme: {"name":"Yemek adı (Türkçe)","cal":500,"pro":30,"carb":45,"fat":18}' },
+            { inline_data: { mime_type: mimeType, data: base64Data } }
+          ] }] })
         });
         const data = await response.json();
         if (!response.ok) throw new Error((data.error && data.error.message) || 'API hatası');
-        const rawText = data.candidates[0].content.parts[0].text;
-        const jsonMatch = rawText.match(/\{[\s\S]*\}/);
+        const jsonMatch = data.candidates[0].content.parts[0].text.match(/\{[\s\S]*\}/);
         if (!jsonMatch) throw new Error('Sonuç okunamadı');
         const result = JSON.parse(jsonMatch[0]);
         document.getElementById('foodName').value = result.name || '';
@@ -811,17 +780,12 @@
         document.getElementById('foodCarb').value = Math.round(result.carb) || 0;
         document.getElementById('foodFat').value = Math.round(result.fat) || 0;
         status.textContent = '✅ Değerler dolduruldu! Kontrol edip "Öğüne Ekle"ye bas.';
-      } catch (err) {
-        status.textContent = '❌ Hata: ' + err.message;
-      }
+      } catch (err) { status.textContent = '❌ Hata: ' + err.message; }
     };
     reader.readAsDataURL(file);
   }
 
-  function updateWater(delta) {
-    state.water = Math.max(0, (Number(state.water) || 0) + delta);
-    saveState();
-  }
+  function updateWater(delta) { state.water = Math.max(0, (Number(state.water) || 0) + delta); saveState(); }
 
   function addFood() {
     const name = document.getElementById('foodName').value.trim();
@@ -830,10 +794,7 @@
     const pro = Number(document.getElementById('foodPro').value) || 0;
     const carb = Number(document.getElementById('foodCarb').value) || 0;
     const fat = Number(document.getElementById('foodFat').value) || 0;
-    if (!name || cal <= 0) {
-      alert('Lütfen yemek adı ve kalori gir.');
-      return;
-    }
+    if (!name || cal <= 0) return alert('Lütfen yemek adı ve kalori gir.');
     state.foods.push({ id: Date.now(), name, meal, cal, pro, carb, fat });
     ['foodName', 'foodCal', 'foodPro', 'foodCarb', 'foodFat'].forEach(id => { document.getElementById(id).value = ''; });
     document.getElementById('previewImg').style.display = 'none';
@@ -841,52 +802,27 @@
     saveState();
   }
 
-  function deleteFood(id) {
-    state.foods = state.foods.filter(f => f.id !== id);
-    saveState();
-  }
-
-  function selectMuscle(muscle) {
-    state.selectedMuscle = muscle;
-    saveState();
-  }
-
+  function deleteFood(id) { state.foods = state.foods.filter(f => f.id !== id); saveState(); }
+  function selectMuscle(muscle) { state.selectedMuscle = muscle; saveState(); }
   function addRecommended(name, sets, reps, weight) {
-    state.exercises.push({
-      id: Date.now() + Math.floor(Math.random() * 1000),
-      name, sets, reps, weight, prevWeight: null, done: false
-    });
+    state.exercises.push({ id: Date.now() + Math.floor(Math.random() * 1000), name, sets, reps, weight, prevWeight: null, done: false });
     saveState();
   }
-
   function bumpWeight(id, delta) {
     const ex = state.exercises.find(e => e.id === id);
     if (!ex) return;
-    const cur = Number(ex.weight) || 0;
-    ex.prevWeight = cur;
-    ex.weight = Math.max(0, cur + delta);
+    ex.prevWeight = Number(ex.weight) || 0;
+    ex.weight = Math.max(0, ex.prevWeight + delta);
     if (delta > 0) state.hasPR = true;
     saveState();
   }
-
-  function toggleExercise(id) {
-    const ex = state.exercises.find(e => e.id === id);
-    if (ex) ex.done = !ex.done;
-    saveState();
-  }
-
-  function deleteExercise(id) {
-    state.exercises = state.exercises.filter(e => e.id !== id);
-    saveState();
-  }
+  function toggleExercise(id) { const ex = state.exercises.find(e => e.id === id); if (ex) ex.done = !ex.done; saveState(); }
+  function deleteExercise(id) { state.exercises = state.exercises.filter(e => e.id !== id); saveState(); }
 
   function resetDay() {
     if (confirm('Bugünkü yemek ve su kayıtları silinecek (geçmiş günler korunur). Emin misin?')) {
-      state.foods = [];
-      state.water = 0;
-      state.exercises.forEach(e => { e.done = false; });
-      delete state.history[getTodayKey()];
-      saveState();
+      state.foods = []; state.water = 0; state.exercises.forEach(e => { e.done = false; });
+      delete state.history[getTodayKey()]; saveState();
     }
   }
 
@@ -895,66 +831,47 @@
     stopTimer();
     let remaining = seconds;
     const display = document.getElementById('timerDisplay');
-    const tick = () => {
-      display.textContent = String(Math.floor(remaining / 60)).padStart(2, '0') + ':' + String(remaining % 60).padStart(2, '0');
-    };
+    const tick = () => { display.textContent = String(Math.floor(remaining / 60)).padStart(2, '0') + ':' + String(remaining % 60).padStart(2, '0'); };
     tick();
     timerInterval = setInterval(() => {
       remaining--;
-      if (remaining <= 0) {
-        stopTimer();
-        display.textContent = 'BİTTİ!';
-        if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
-      } else tick();
+      if (remaining <= 0) { stopTimer(); display.textContent = 'BİTTİ!'; if (navigator.vibrate) navigator.vibrate([200, 100, 200]); }
+      else tick();
     }, 1000);
   }
-  function stopTimer() {
-    clearInterval(timerInterval);
-    document.getElementById('timerDisplay').textContent = '00:00';
-  }
+  function stopTimer() { clearInterval(timerInterval); document.getElementById('timerDisplay').textContent = '00:00'; }
 
   function render() {
     try {
       document.getElementById('todayDate').textContent = new Date().toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' });
-
       const streak = computeStreak();
       document.getElementById('headerStreak').textContent = '🔥 ' + streak + ' gün';
-
       const totalCal = state.foods.reduce((s, f) => s + (Number(f.cal) || 0), 0);
       const totalPro = state.foods.reduce((s, f) => s + (Number(f.pro) || 0), 0);
       const totalCarb = state.foods.reduce((s, f) => s + (Number(f.carb) || 0), 0);
       const totalFat = state.foods.reduce((s, f) => s + (Number(f.fat) || 0), 0);
-
       document.getElementById('totalCal').textContent = totalCal;
       document.getElementById('goalCalText').textContent = '/ ' + state.goalCal + ' kcal';
       document.getElementById('goalBadge').textContent = state.goalLabel || 'Dengeli';
       const rem = state.goalCal - totalCal;
       document.getElementById('remainingCal').textContent = rem >= 0 ? rem + ' kcal kaldı' : Math.abs(rem) + ' kcal aşıldı';
-
       document.getElementById('totalPro').textContent = totalPro + ' / ' + state.goalPro + 'g';
       document.getElementById('totalCarb').textContent = totalCarb + ' / ' + state.goalCarb + 'g';
       document.getElementById('totalFat').textContent = totalFat + ' / ' + state.goalFat + 'g';
       document.getElementById('barPro').style.width = Math.min(100, (totalPro / (state.goalPro || 1)) * 100) + '%';
       document.getElementById('barCarb').style.width = Math.min(100, (totalCarb / (state.goalCarb || 1)) * 100) + '%';
       document.getElementById('barFat').style.width = Math.min(100, (totalFat / (state.goalFat || 1)) * 100) + '%';
-
       const pct = Math.min(100, (totalCal / (state.goalCal || 1)) * 100);
-      const color = totalCal > state.goalCal ? '#ef4444' : '#38bdf8';
-      document.getElementById('calRing').style.background = 'conic-gradient(' + color + ' ' + ((pct / 100) * 360) + 'deg, #1e293b ' + ((pct / 100) * 360) + 'deg)';
-
+      document.getElementById('calRing').style.background = 'conic-gradient(' + (totalCal > state.goalCal ? '#ef4444' : '#38bdf8') + ' ' + ((pct / 100) * 360) + 'deg, #1e293b ' + ((pct / 100) * 360) + 'deg)';
       const wPct = Math.min(100, Math.round(((state.water || 0) / 10) * 100));
       document.getElementById('waterCount').textContent = state.water || 0;
       document.getElementById('waterPct').textContent = wPct + '%';
       document.getElementById('waterBar').style.width = wPct + '%';
-
-      renderHistory();
-      renderBadges(streak);
-
+      renderHistory(); renderBadges(streak);
       const hasKey = Boolean(localStorage.getItem('geminiApiKey'));
       const statusEl = document.getElementById('apiKeyStatus');
       statusEl.textContent = hasKey ? '✅ Bağlı' : '⚠️ Girilmedi';
       statusEl.style.color = hasKey ? '#10b981' : '#f59e0b';
-
       if (state.profile) {
         document.getElementById('pHeight').value = state.profile.height || '';
         document.getElementById('pWeight').value = state.profile.weight || '';
@@ -963,23 +880,15 @@
         document.getElementById('pActivity').value = state.profile.activity || '1.55';
         document.getElementById('pGoal').value = state.profile.goal || 'maintain';
       }
-
       document.getElementById('foodList').innerHTML = state.foods.length === 0
         ? '<p style="color:var(--muted); font-size:0.86rem;">Henüz yemek eklenmedi.</p>'
-        : state.foods.map(f =>
-            '<div class="list-item"><div class="list-info"><strong>' + f.name + '</strong><span>' + f.meal + ' • ' + f.cal + ' kcal (P:' + f.pro + 'g K:' + f.carb + 'g Y:' + f.fat + 'g)</span></div><button type="button" class="btn-sm btn-danger" onclick="deleteFood(' + f.id + ')">Sil</button></div>'
-          ).join('');
-
+        : state.foods.map(f => '<div class="list-item"><div class="list-info"><strong>' + f.name + '</strong><span>' + f.meal + ' • ' + f.cal + ' kcal (P:' + f.pro + 'g K:' + f.carb + 'g Y:' + f.fat + 'g)</span></div><button type="button" class="btn-sm btn-danger" onclick="deleteFood(' + f.id + ')">Sil</button></div>').join('');
       const m = RECOMMENDED[state.selectedMuscle] ? state.selectedMuscle : 'gogus';
       document.querySelectorAll('.muscle-part').forEach(el => el.classList.toggle('active', el.dataset.muscle === m));
       document.querySelectorAll('.chip').forEach(el => el.classList.toggle('active', el.dataset.chip === m));
-
       const names = { gogus: 'Göğüs', sirt: 'Sırt', omuz: 'Omuz', kol: 'Kol', karin: 'Karın', bacak: 'Bacak' };
       document.getElementById('recTitle').textContent = 'Önerilen ' + names[m] + ' Hareketleri';
-      document.getElementById('recommendedList').innerHTML = RECOMMENDED[m].map(r =>
-        '<div class="list-item"><div class="list-info"><strong>' + r.name + '</strong><span>' + r.sets + ' Set × ' + r.reps + ' Tekrar • ' + r.weight + ' kg</span></div><button type="button" class="btn-sm" onclick="addRecommended(\'' + r.name + '\', ' + r.sets + ', ' + r.reps + ', ' + r.weight + ')">+ Ekle</button></div>'
-      ).join('');
-
+      document.getElementById('recommendedList').innerHTML = RECOMMENDED[m].map(r => '<div class="list-item"><div class="list-info"><strong>' + r.name + '</strong><span>' + r.sets + ' Set × ' + r.reps + ' Tekrar • ' + r.weight + ' kg</span></div><button type="button" class="btn-sm" onclick="addRecommended(\'' + r.name + '\', ' + r.sets + ', ' + r.reps + ', ' + r.weight + ')">+ Ekle</button></div>').join('');
       document.getElementById('workoutList').innerHTML = state.exercises.length === 0
         ? '<p style="color:var(--muted); font-size:0.86rem;">Yukarıdan bir kas bölgesine dokunup hareket ekleyebilirsin.</p>'
         : state.exercises.map(e => {
@@ -990,15 +899,14 @@
             }
             return '<div class="list-item"><div class="list-info" onclick="toggleExercise(' + e.id + ')" style="cursor:pointer; flex:1;"><strong class="' + (e.done ? 'done-text' : '') + '">' + (e.done ? '✅ ' : '⬜ ') + e.name + '</strong><span>' + e.sets + ' Set × ' + e.reps + ' Tekrar • ' + e.weight + ' kg</span>' + prHtml + '</div><div class="ex-actions"><button type="button" class="btn-sm btn-green" onclick="bumpWeight(' + e.id + ', 2.5)">+2.5</button><button type="button" class="btn-sm btn-danger" onclick="deleteExercise(' + e.id + ')">Sil</button></div></div>';
           }).join('');
-    } catch (err) {
-      console.error('Render hatası:', err);
-    }
+    } catch (err) { console.error('Render hatası:', err); }
   }
 
   render();
+
   if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('./sw.js').catch(() => {});
-}
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
 </script>
 </body>
 </html>
