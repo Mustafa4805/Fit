@@ -139,7 +139,6 @@
     .list-item:last-child { border-bottom: none; }
     .list-info strong { display: block; font-size: 0.9rem; color: #f1f5f9; }
     .list-info span { font-size: 0.74rem; color: var(--muted); display: block; margin-top: 2px; }
-    .pr-tag { color: #34d399 !important; font-weight: 600; }
     .done-text { text-decoration: line-through; color: var(--muted) !important; }
     .ex-actions { display: flex; gap: 5px; align-items: center; flex-shrink: 0; }
 
@@ -344,7 +343,7 @@
       </div>
     </div>
 
-    <!-- KENDİ HAREKETİNİ EKLE (SET / TEKRAR / AĞIRLIK) -->
+    <!-- KENDİ HAREKETİNİ EKLE -->
     <div class="card">
       <h2>➕ Kendi Hareketini Ekle</h2>
       <label>Hareket Adı</label>
@@ -488,15 +487,30 @@
 
   async function ensurePublicProfile(user, preferredName) {
     if (!sb || !user) return;
-    const { data: existing } = await sb.from('public_profiles').select('*').eq('user_id', user.id).single();
-    if (existing) {
+    const { data: existing, error: selErr } = await sb
+      .from('public_profiles')
+      .select('*')
+      .eq('user_id', user.id)
+      .maybeSingle();
+
+    if (existing && existing.friend_code) {
       myFriendCode = existing.friend_code;
-    } else {
+    } else if (!selErr) {
       myFriendCode = genCode();
       const name = preferredName || user.email.split('@')[0];
-      await sb.from('public_profiles').insert({
-        user_id: user.id, email: user.email, display_name: name, friend_code: myFriendCode
+      const { error: insErr } = await sb.from('public_profiles').insert({
+        user_id: user.id,
+        email: user.email,
+        display_name: name,
+        friend_code: myFriendCode
       });
+      if (insErr) {
+        showToast('❌ Profil kaydedilemedi: ' + insErr.message);
+        myFriendCode = '';
+      }
+    } else {
+      showToast('❌ Kod okunamadı: ' + selErr.message);
+      myFriendCode = '';
     }
     const codeEl = document.getElementById('myFriendCode');
     if (codeEl) codeEl.textContent = myFriendCode || '------';
@@ -572,11 +586,17 @@
     if (!sb || !currentCloudUser) return showToast('Önce Bulut Hesabına giriş yap.');
     const code = document.getElementById('addFriendCodeInput').value.trim().toUpperCase();
     if (code.length < 4) return showToast('Geçerli bir arkadaş kodu gir.');
-    const { data: target } = await sb.from('public_profiles').select('*').eq('friend_code', code).single();
+    const { data: target, error: selErr } = await sb
+      .from('public_profiles')
+      .select('*')
+      .eq('friend_code', code)
+      .maybeSingle();
+
+    if (selErr) return showToast('❌ Sorgu hatası: ' + selErr.message);
     if (!target) return showToast('❌ Bu koda ait kullanıcı bulunamadı.');
     if (target.user_id === currentCloudUser.id) return showToast('Kendi kodunu ekleyemezsin.');
     const { error } = await sb.from('friendships').insert({ user_id: currentCloudUser.id, friend_user_id: target.user_id });
-    if (error) return showToast('Zaten arkadaşsınız veya hata oluştu.');
+    if (error) return showToast('❌ Eklenemedi: ' + error.message);
     document.getElementById('addFriendCodeInput').value = '';
     showToast('👥 ' + target.display_name + ' eklendi!');
     loadFriends();
@@ -613,7 +633,7 @@
 
   async function loadFromCloud(notify = false) {
     if (!sb || !currentCloudUser) return;
-    const { data, error } = await sb.from('user_data').select('data').eq('user_id', currentCloudUser.id).single();
+    const { data, error } = await sb.from('user_data').select('data').eq('user_id', currentCloudUser.id).maybeSingle();
     if (data && data.data && !error) {
       state = { ...JSON.parse(JSON.stringify(DEFAULT_STATE)), ...data.data };
       localStorage.setItem('pulseFitData', JSON.stringify(state));
@@ -629,7 +649,7 @@
 
   // UYGULAMA
   let toastTimer = null;
-  function showToast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2200); }
+  function showToast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2500); }
   function haptic(ms = 12) { if (navigator.vibrate) try { navigator.vibrate(ms); } catch (e) {} }
 
   const RECOMMENDED = {
