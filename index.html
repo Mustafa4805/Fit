@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" href="./icon-512.png" />
   <link rel="apple-touch-icon" href="./icon-512.png" />
-  <title>PulseFit AI Pro v2.0.0</title>
+  <title>PulseFit AI Pro v2.2.0</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
@@ -137,6 +137,7 @@
     .chip { width: auto; padding: 6px 12px; font-size: 0.74rem; border-radius: 999px; background: rgba(3,5,10,0.72); color: var(--muted); border: 1px solid var(--border-soft); }
     .chip.active { background: rgba(239,68,68,0.22); color: #fecaca; border-color: #ef4444; }
     .active-ex-banner { background: rgba(239,68,68,0.14); border: 1px solid rgba(239,68,68,0.4); border-radius: 12px; padding: 8px 12px; margin-bottom: 10px; font-size: 0.78rem; color: #fecaca; display: none; justify-content: space-between; align-items: center; }
+    .heat-detail-box { background: rgba(3,5,10,0.68); border: 1px solid rgba(56,189,248,0.25); border-radius: 14px; padding: 10px 12px; margin-bottom: 10px; font-size: 0.76rem; line-height: 1.5; color: #e2e8f0; display: none; }
 
     .friend-code-box { display: flex; justify-content: space-between; align-items: center; background: rgba(34,211,238,0.1); border: 1px dashed rgba(34,211,238,0.45); border-radius: 14px; padding: 10px 13px; margin-bottom: 10px; }
     .friend-code-box strong { font-size: 1.05rem; letter-spacing: 2px; color: var(--cyan); }
@@ -329,6 +330,7 @@
         <span id="activeExName">Hareket: —</span>
         <button type="button" class="btn-sm btn-outline" style="padding:3px 8px;" onclick="clearPreviewExercise()">✕</button>
       </div>
+      <div class="heat-detail-box" id="heatDetailBox"></div>
       <div class="muscle-stage">
         <div class="body-3d-card">
           <span>ÖN VÜCUT (3D)</span>
@@ -405,7 +407,6 @@
       </div>
     </div>
 
-    <!-- HAREKET SEÇEREK EKLE (SET / TEKRAR / AĞIRLIK) -->
     <div class="card">
       <h2>➕ Hareket Seç & Set/Tekrar/Ağırlık Gir</h2>
       <label>Kas Bölgesi</label>
@@ -417,8 +418,8 @@
         <option value="karin">Karın</option>
         <option value="bacak">Bacak</option>
       </select>
-      <label>Hareket Seç</label>
-      <select id="pickExerciseSelect"></select>
+      <label>Hareket Seç (seçtiğinde yukarıda etkisi görünür)</label>
+      <select id="pickExerciseSelect" onchange="previewHeat(this.value, true)"></select>
       <div class="row-3">
         <div><label>Set</label><input type="number" id="pickExSets" value="4" min="1" /></div>
         <div><label>Tekrar</label><input type="number" id="pickExReps" value="10" min="1" /></div>
@@ -495,7 +496,8 @@
         </div>
       </div>
       <div id="cloudLoggedInBox" style="display:none;">
-        <p style="font-size:0.82rem; color:#e0f2fe; margin-bottom:10px;">Giriş: <strong id="cloudUserEmail" style="color:var(--cyan);"></strong></p>
+        <p style="font-size:0.82rem; color:#e0f2fe; margin-bottom:4px;">İsim: <strong id="cloudUserName" style="color:#34d399;"></strong></p>
+        <p style="font-size:0.78rem; color:var(--muted); margin-bottom:10px;">Giriş: <strong id="cloudUserEmail" style="color:var(--cyan);"></strong></p>
         <div class="friend-code-box">
           <div>
             <span style="display:block; font-size:0.65rem; color:var(--muted);">ARKADAŞ KODUN</span>
@@ -503,6 +505,7 @@
           </div>
           <button type="button" class="btn-sm btn-gal" onclick="copyFriendCode()">Kopyala</button>
         </div>
+        <button type="button" class="btn-outline" style="margin-bottom:8px;" onclick="updateMyDisplayName()">✏️ Görünen Adımı Güncelle</button>
         <div class="row">
           <button type="button" class="btn-green" onclick="loadFromCloud(true)">🔄 Eşitle</button>
           <button type="button" class="btn-danger" onclick="cloudSignOut()">Çıkış Yap</button>
@@ -570,7 +573,7 @@
       <input type="file" id="importInput" accept="application/json,.json" style="display:none;" onchange="importBackup(event)" />
     </div>
 
-    <div class="app-version" id="appVersionLabel">PulseFit AI Pro • v2.0.0</div>
+    <div class="app-version" id="appVersionLabel">PulseFit AI Pro • v2.2.0</div>
   </div>
 
 </div>
@@ -584,7 +587,7 @@
 </nav>
 
 <script>
-  const APP_VERSION = 'v2.0.0';
+  const APP_VERSION = 'v2.2.0';
   document.getElementById('appVersionLabel').textContent = 'PulseFit AI Pro • ' + APP_VERSION;
 
   // SUPABASE
@@ -594,6 +597,7 @@
     ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
   let currentCloudUser = null;
   let myFriendCode = '';
+  let myDisplayName = '';
 
   function genCode() {
     const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -603,6 +607,10 @@
 
   async function ensurePublicProfile(user, preferredName) {
     if (!sb || !user) return;
+    const metaName = (user.user_metadata && user.user_metadata.display_name) ? String(user.user_metadata.display_name).trim() : '';
+    const emailPrefix = user.email ? user.email.split('@')[0] : 'Kullanıcı';
+    const bestName = (preferredName && preferredName.trim()) ? preferredName.trim() : (metaName || emailPrefix);
+
     const { data: existing, error: selErr } = await sb
       .from('public_profiles')
       .select('*')
@@ -611,11 +619,17 @@
 
     if (existing && existing.friend_code) {
       myFriendCode = existing.friend_code;
+      myDisplayName = existing.display_name || bestName;
+      if ((preferredName && preferredName.trim()) || ((!existing.display_name || existing.display_name === emailPrefix) && metaName)) {
+        const newName = (preferredName && preferredName.trim()) ? preferredName.trim() : metaName;
+        await sb.from('public_profiles').update({ display_name: newName }).eq('user_id', user.id);
+        myDisplayName = newName;
+      }
     } else if (!selErr) {
       myFriendCode = genCode();
-      const name = preferredName || user.email.split('@')[0];
+      myDisplayName = bestName;
       const { error: insErr } = await sb.from('public_profiles').insert({
-        user_id: user.id, email: user.email, display_name: name, friend_code: myFriendCode
+        user_id: user.id, email: user.email, display_name: bestName, friend_code: myFriendCode
       });
       if (insErr) { showToast('❌ Profil kaydedilemedi: ' + insErr.message); myFriendCode = ''; }
     } else {
@@ -624,6 +638,21 @@
     }
     const codeEl = document.getElementById('myFriendCode');
     if (codeEl) codeEl.textContent = myFriendCode || '------';
+    const nameEl = document.getElementById('cloudUserName');
+    if (nameEl) nameEl.textContent = myDisplayName || emailPrefix;
+  }
+
+  async function updateMyDisplayName() {
+    if (!sb || !currentCloudUser) return showToast('Önce giriş yap.');
+    const next = prompt('Arkadaşlarının göreceği adın:', myDisplayName || '');
+    if (!next || !next.trim()) return;
+    const clean = next.trim();
+    const { error } = await sb.from('public_profiles').update({ display_name: clean }).eq('user_id', currentCloudUser.id);
+    if (error) return showToast('❌ Güncellenemedi: ' + error.message);
+    await sb.auth.updateUser({ data: { display_name: clean } });
+    myDisplayName = clean;
+    document.getElementById('cloudUserName').textContent = clean;
+    showToast('✅ Görünen adın güncellendi: ' + clean);
   }
 
   async function syncPublicStats() {
@@ -666,8 +695,13 @@
     const name = document.getElementById('cloudName').value.trim();
     const email = document.getElementById('cloudEmail').value.trim();
     const password = document.getElementById('cloudPass').value;
+    if (!name) return showToast('Lütfen Görünen Adını gir.');
     if (!email || password.length < 6) return showToast('E-posta ve en az 6 haneli şifre gir.');
-    const { data, error } = await sb.auth.signUp({ email, password });
+    const { data, error } = await sb.auth.signUp({
+      email,
+      password,
+      options: { data: { display_name: name } }
+    });
     if (error) return showToast('❌ ' + error.message);
     if (data.user) await ensurePublicProfile(data.user, name);
     showToast('✅ Hesap açıldı!');
@@ -742,7 +776,7 @@
     await syncPublicStats();
   }
 
-  // HAREKET KÜTÜPHANESİ
+  // HAREKET KÜTÜPHANESİ & DETAYLI KAS ETKİ HARİTASI
   const RECOMMENDED = {
     gogus: [
       { name: 'Bench Press', sets: 4, reps: 8, weight: 60 },
@@ -794,32 +828,58 @@
     ]
   };
 
+  const PART_LABELS = {
+    ust_gogus: 'Üst Göğüs', alt_gogus: 'Alt Göğüs', omuz_on: 'Ön Omuz', omuz_arka: 'Arka Omuz',
+    trapez: 'Trapez', orta_sirt: 'Orta Sırt', kanat: 'Kanat (Lat)', bel: 'Bel / Alt Sırt',
+    biceps: 'Biceps (Pazu)', triceps: 'Triceps (Arka Kol)', onkol: 'Ön Kol',
+    ust_karin: 'Üst Karın', alt_karin: 'Alt Karın', oblik: 'Yan Karın (Oblik)',
+    quads: 'Ön Bacak (Quads)', hamstring: 'Arka Bacak (Hamstring)', kalca: 'Kalça (Glute)', baldir: 'Baldır (Kalf)'
+  };
+
   const EXERCISE_HEAT = {
     'Bench Press': { alt_gogus: 3, ust_gogus: 2, triceps: 2, omuz_on: 1 },
     'Incline Dumbbell Press': { ust_gogus: 3, omuz_on: 2, triceps: 2, alt_gogus: 1 },
+    'Dumbbell Fly': { alt_gogus: 3, ust_gogus: 2, omuz_on: 1 },
     'Cable Fly': { alt_gogus: 3, ust_gogus: 2, omuz_on: 1 },
+    'Chest Press Machine': { alt_gogus: 3, ust_gogus: 2, triceps: 2, omuz_on: 1 },
+    'Dips (Göğüs)': { alt_gogus: 3, triceps: 2, omuz_on: 2 },
     'Lat Pulldown': { kanat: 3, orta_sirt: 2, biceps: 2, onkol: 1 },
     'Barbell Row': { orta_sirt: 3, kanat: 2, trapez: 2, bel: 2, biceps: 1 },
     'Seated Cable Row': { orta_sirt: 3, kanat: 2, trapez: 1, biceps: 2 },
-    'Overhead Press': { omuz_on: 3, triceps: 2, trapez: 1 },
+    'Barfiks (Pull-up)': { kanat: 3, orta_sirt: 2, biceps: 2, onkol: 2 },
+    'Dumbbell Row': { kanat: 3, orta_sirt: 2, biceps: 2, bel: 1 },
+    'Deadlift': { hamstring: 3, bel: 3, kalca: 3, trapez: 2, quads: 1, onkol: 2 },
+    'Overhead Press': { omuz_on: 3, triceps: 2, trapez: 1, ust_gogus: 1 },
+    'Dumbbell Shoulder Press': { omuz_on: 3, triceps: 2, trapez: 1 },
     'Lateral Raise': { omuz_on: 3, omuz_arka: 2, trapez: 1 },
-    'Face Pull': { omuz_arka: 3, trapez: 2, orta_sirt: 1 },
+    'Front Raise': { omuz_on: 3, ust_gogus: 1 },
+    'Face Pull': { omuz_arka: 3, trapez: 2, orta_sirt: 2 },
+    'Rear Delt Fly': { omuz_arka: 3, orta_sirt: 2, trapez: 1 },
     'Barbell Curl': { biceps: 3, onkol: 2 },
-    'Hammer Curl': { biceps: 3, onkol: 2 },
+    'Dumbbell Curl': { biceps: 3, onkol: 2 },
+    'Hammer Curl': { biceps: 3, onkol: 3 },
     'Triceps Pushdown': { triceps: 3, onkol: 1 },
-    'Plank (sn)': { ust_karin: 3, alt_karin: 3, oblik: 2 },
-    'Hanging Leg Raise': { alt_karin: 3, ust_karin: 2, oblik: 2 },
+    'Skull Crusher': { triceps: 3, onkol: 1 },
+    'Overhead Triceps Ext.': { triceps: 3 },
+    'Plank (sn)': { ust_karin: 3, alt_karin: 3, oblik: 2, bel: 1 },
+    'Hanging Leg Raise': { alt_karin: 3, ust_karin: 2, oblik: 2, onkol: 1 },
     'Cable Crunch': { ust_karin: 3, alt_karin: 2, oblik: 1 },
-    'Squat': { quads: 3, kalca: 2, hamstring: 2, baldir: 1 },
+    'Russian Twist': { oblik: 3, ust_karin: 2, alt_karin: 2 },
+    'Leg Raise': { alt_karin: 3, ust_karin: 2 },
+    'Squat': { quads: 3, kalca: 3, hamstring: 2, bel: 1, baldir: 1 },
     'Leg Press': { quads: 3, kalca: 2, hamstring: 1 },
-    'Romanian Deadlift': { hamstring: 3, kalca: 3, bel: 2 }
+    'Romanian Deadlift': { hamstring: 3, kalca: 3, bel: 2, onkol: 1 },
+    'Bulgarian Split Squat': { quads: 3, kalca: 3, hamstring: 2, baldir: 1 },
+    'Leg Extension': { quads: 3 },
+    'Leg Curl': { hamstring: 3, baldir: 1 },
+    'Calf Raise': { baldir: 3 }
   };
 
   // GERÇEKÇİ NET MET DEĞERLERİ
   const RUN_MET = { 'Yürüyüş': 3.8, 'LISS': 5.5, 'Jogging': 7.0, 'Tempo': 9.0, 'HIIT': 10.0 };
   function calcNetRunCalories(type, weightKg, minutes) {
     const met = RUN_MET[type] || 6.0;
-    const netMet = Math.max(1, met - 1); // BMR çift sayılmasın diye net egzersiz yakımı
+    const netMet = Math.max(1, met - 1);
     return Math.round(netMet * weightKg * (minutes / 60));
   }
 
@@ -1037,7 +1097,9 @@
   function populateExerciseDropdown() {
     const grp = document.getElementById('pickMuscleGroup').value;
     const sel = document.getElementById('pickExerciseSelect');
-    sel.innerHTML = (RECOMMENDED[grp] || []).map(ex => '<option value="' + ex.name + '">' + ex.name + '</option>').join('');
+    const list = RECOMMENDED[grp] || [];
+    sel.innerHTML = list.map(ex => '<option value="' + ex.name + '">' + ex.name + '</option>').join('');
+    if (list.length) previewHeat(list[0].name, false);
   }
   function addSelectedExercise() {
     haptic();
@@ -1049,10 +1111,54 @@
     state.exercises.push({ id: Date.now(), name, sets, reps, weight, prevWeight: null, done: false });
     saveState(); showToast('💪 ' + name + ' eklendi');
   }
-  function toggleTotalHeat() { totalHeatMode = !totalHeatMode; previewExercise = null; document.getElementById('activeExBanner').style.display = 'none'; document.getElementById('btnTotalHeat').textContent = totalHeatMode ? '🎯 Bölge Modu' : '🔥 Toplam Etki'; renderMuscleMap(); }
-  function previewHeat(n) { totalHeatMode = false; previewExercise = n; renderMuscleMap(); document.getElementById('activeExBanner').style.display = 'flex'; document.getElementById('activeExName').textContent = '🎯 ' + n; }
-  function clearPreviewExercise() { previewExercise = null; document.getElementById('activeExBanner').style.display = 'none'; renderMuscleMap(); }
-  function selectMuscle(m) { totalHeatMode = false; previewExercise = null; state.selectedMuscle = m; saveState(); }
+  function toggleTotalHeat() {
+    totalHeatMode = !totalHeatMode;
+    previewExercise = null;
+    document.getElementById('activeExBanner').style.display = 'none';
+    document.getElementById('heatDetailBox').style.display = 'none';
+    document.getElementById('btnTotalHeat').textContent = totalHeatMode ? '🎯 Bölge Modu' : '🔥 Toplam Etki';
+    renderMuscleMap();
+  }
+  function previewHeat(name, shouldScroll = true) {
+    if (!name || !EXERCISE_HEAT[name]) return;
+    totalHeatMode = false;
+    previewExercise = name;
+    document.getElementById('btnTotalHeat').textContent = '🔥 Toplam Etki';
+    renderMuscleMap();
+    document.getElementById('activeExBanner').style.display = 'flex';
+    document.getElementById('activeExName').textContent = '🎯 ' + name + ' etki analizi';
+
+    const map = EXERCISE_HEAT[name];
+    const p3 = [], p2 = [], p1 = [];
+    Object.keys(map).forEach(k => {
+      const lbl = PART_LABELS[k] || k;
+      if (map[k] === 3) p3.push(lbl);
+      else if (map[k] === 2) p2.push(lbl);
+      else p1.push(lbl);
+    });
+    const box = document.getElementById('heatDetailBox');
+    let html = '';
+    if (p3.length) html += '<div><b style="color:#f87171;">🔴 Ana Hedef:</b> ' + p3.join(', ') + '</div>';
+    if (p2.length) html += '<div><b style="color:#fb923c;">🟠 İkincil:</b> ' + p2.join(', ') + '</div>';
+    if (p1.length) html += '<div><b style="color:#fca5a5;">⚪ Yardımcı:</b> ' + p1.join(', ') + '</div>';
+    box.innerHTML = html;
+    box.style.display = 'block';
+    if (shouldScroll) window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function clearPreviewExercise() {
+    previewExercise = null;
+    document.getElementById('activeExBanner').style.display = 'none';
+    document.getElementById('heatDetailBox').style.display = 'none';
+    renderMuscleMap();
+  }
+  function selectMuscle(m) {
+    totalHeatMode = false;
+    previewExercise = null;
+    document.getElementById('activeExBanner').style.display = 'none';
+    document.getElementById('heatDetailBox').style.display = 'none';
+    state.selectedMuscle = m;
+    saveState();
+  }
   function renderMuscleMap() {
     const els = document.querySelectorAll('.muscle-part');
     els.forEach(el => el.classList.remove('heat-1', 'heat-2', 'heat-3'));
@@ -1230,10 +1336,10 @@
     document.querySelectorAll('.chip').forEach(el => el.classList.toggle('active', el.dataset.chip === m));
     const names = { gogus: 'Göğüs', sirt: 'Sırt', omuz: 'Omuz', kol: 'Kol', karin: 'Karın', bacak: 'Bacak' };
     document.getElementById('recTitle').textContent = 'Önerilen ' + names[m] + ' Hareketleri';
-    document.getElementById('recommendedList').innerHTML = RECOMMENDED[m].map(r => '<div class="list-item"><div class="list-info" onclick="previewHeat(\'' + r.name + '\')" style="cursor:pointer; flex:1;"><strong>' + r.name + '</strong><span>' + r.sets + ' Set × ' + r.reps + ' • ' + r.weight + ' kg</span></div><button type="button" class="btn-sm" onclick="addRecommended(\'' + r.name + '\',' + r.sets + ',' + r.reps + ',' + r.weight + ')">+ Ekle</button></div>').join('');
+    document.getElementById('recommendedList').innerHTML = RECOMMENDED[m].map(r => '<div class="list-item"><div class="list-info" onclick="previewHeat(\'' + r.name + '\', true)" style="cursor:pointer; flex:1;"><strong>' + r.name + '</strong><span>' + r.sets + ' Set × ' + r.reps + ' • ' + r.weight + ' kg</span></div><button type="button" class="btn-sm" onclick="addRecommended(\'' + r.name + '\',' + r.sets + ',' + r.reps + ',' + r.weight + ')">+ Ekle</button></div>').join('');
     document.getElementById('workoutList').innerHTML = state.exercises.length ? state.exercises.map(e => {
       let pr = ''; if (e.prevWeight !== null && e.prevWeight !== undefined) { const df = e.weight - e.prevWeight; pr = '<span class="pr-tag">Önceki: ' + e.prevWeight + ' kg (' + (df >= 0 ? '+' + df : df) + ' kg)</span>'; }
-      return '<div class="list-item"><div class="list-info" onclick="toggleExercise(' + e.id + ')" style="cursor:pointer; flex:1;"><strong class="' + (e.done ? 'done-text' : '') + '">' + (e.done ? '✅ ' : '⬜ ') + e.name + '</strong><span>' + e.sets + ' Set × ' + e.reps + ' Tekrar • ' + e.weight + ' kg</span>' + pr + '</div><div class="ex-actions"><button type="button" class="btn-sm btn-gal" onclick="editExercise(' + e.id + ')">✏️</button><button type="button" class="btn-sm btn-danger" onclick="deleteExercise(' + e.id + ')">Sil</button></div></div>';
+      return '<div class="list-item"><div class="list-info" onclick="toggleExercise(' + e.id + ')" style="cursor:pointer; flex:1;"><strong class="' + (e.done ? 'done-text' : '') + '">' + (e.done ? '✅ ' : '⬜ ') + e.name + '</strong><span>' + e.sets + ' Set × ' + e.reps + ' Tekrar • ' + e.weight + ' kg</span>' + pr + '</div><div class="ex-actions"><button type="button" class="btn-sm btn-outline" onclick="previewHeat(\'' + e.name + '\', true)">🎯</button><button type="button" class="btn-sm btn-gal" onclick="editExercise(' + e.id + ')">✏️</button><button type="button" class="btn-sm btn-danger" onclick="deleteExercise(' + e.id + ')">Sil</button></div></div>';
     }).join('') : '<p style="color:var(--muted); font-size:0.84rem;">Yukarıdan hareket seçip programına ekle.</p>';
 
     renderHistory();
